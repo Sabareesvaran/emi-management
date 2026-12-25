@@ -54,7 +54,7 @@ export function AgentDashboard() {
         <Kpi label="Overdue accounts" value={num(st.overdueAccounts)} sub={money(st.overdueAmt)} icon={<AlertTriangle size={20} />} tone="red" href="/overdue" alert={st.overdueAccounts > 0} />
       </div>
 
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="mt-4 surface rounded-2xl p-4">
         <div className="mb-1.5 flex justify-between text-sm"><span className="text-slate-600">Today&apos;s target progress</span><span className="font-semibold">{money(st.collected)} / {money(st.target)}</span></div>
         <Progress value={pct(st.collected, st.target)} />
         <div className="mt-1.5 text-xs text-slate-500">Remaining target: <b className="text-slate-700">{money(st.remaining)}</b></div>

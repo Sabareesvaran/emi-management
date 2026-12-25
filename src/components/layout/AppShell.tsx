@@ -4,10 +4,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import {
-  Activity, AlertTriangle, BarChart3, Bell, Boxes, ChevronDown, ClipboardList, Code2, CreditCard, FileText,
-  LayoutDashboard, LogOut, MapPin, Menu, Receipt, RotateCcw, Settings, ShieldCheck, UserCheck, UserCog, Users, Wallet, X, KeyRound,
-} from "lucide-react";
+import { Bell, ChevronDown, Code2, LogOut, Menu, RotateCcw, ShieldCheck, X, KeyRound } from "lucide-react";
+import { MODULE_ICON, MODULE_TONE, moduleOfPath } from "@/components/moduleTheme";
 import { MODULES, NAV_GROUPS } from "@/lib/permissions";
 import { useCan, useMe, useStore } from "@/lib/store";
 import { DEV_TOOLS } from "@/lib/env";
@@ -19,13 +17,6 @@ import { LeaveGuardHost } from "@/components/LeaveGuard";
 import { NavTracker } from "@/components/NavTracker";
 import { Avatar, Button, ConfirmProvider, Field, Modal, Toaster, toast, useConfirm } from "@/components/ui";
 
-const ICONS: Record<ModuleKey, ReactNode> = {
-  dashboard: <LayoutDashboard size={18} />, customers: <Users size={18} />, products: <Boxes size={18} />, areas: <MapPin size={18} />,
-  plans: <ClipboardList size={18} />, accounts: <FileText size={18} />, collection: <Wallet size={18} />,
-  receipts: <Receipt size={18} />, agents: <UserCheck size={18} />, overdue: <AlertTriangle size={18} />, users: <UserCog size={18} />,
-  reports: <BarChart3 size={18} />, roles: <ShieldCheck size={18} />, notifications: <Bell size={18} />, activity: <Activity size={18} />, settings: <Settings size={18} />,
-  mycollections: <CreditCard size={18} />,
-};
 const AGENT_LABEL: Partial<Record<ModuleKey, string>> = { customers: "My Customers", areas: "My Areas", accounts: "EMI Accounts", collection: "Collect Payment", receipts: "My Receipts", overdue: "Overdue Customers" };
 
 /** Which module (and action) a URL belongs to – used by the guard and header */
@@ -43,6 +34,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const router = useRouter();
   const [navOpen, setNavOpen] = useState(false);
+  const path = usePathname();
+  const modRgb = MODULE_TONE[moduleOfPath(path)].rgb;
+  // gentle rise each time a page opens (replayed without remounting the page, so no state is lost)
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+  }, [path, mounted]);
 
   useEffect(() => { if (mounted && !me) router.replace("/login"); }, [mounted, me, router]);
 
@@ -51,11 +51,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
   return (
     <ConfirmProvider>
-      <div className="min-h-screen lg:pl-64">
+      <div className="relative min-h-screen lg:pl-64" style={{ ["--mod" as string]: modRgb }}>
+        {/* soft blurred colour behind the content, tinted by the current section */}
+        <div aria-hidden className="app-aurora no-print"><i /></div>
         <Suspense fallback={null}><NavTracker /></Suspense>
         <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
         <Header onMenu={() => setNavOpen(true)} />
-        <main className="mx-auto max-w-[1500px] px-3 py-5 sm:px-6 lg:px-8">
+        <main ref={mainRef} className="relative mx-auto max-w-[1500px] px-3 py-5 sm:px-6 lg:px-8">
           <Guard>{children}</Guard>
         </main>
         <Footer />
@@ -68,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function Footer() {
   const company = useStore((s) => s.db.settings.company.name);
-  return <footer className="no-print px-6 pb-6 text-center text-xs text-slate-400">© {new Date().getFullYear()} {company} · EMI Management System</footer>;
+  return <footer className="no-print relative px-6 pb-6 text-center text-xs text-slate-400">© {new Date().getFullYear()} {company} · EMI Management System</footer>;
 }
 
 function Guard({ children }: { children: ReactNode }) {
@@ -79,7 +81,7 @@ function Guard({ children }: { children: ReactNode }) {
   const { module, action } = routeInfo(path);
   if (module && !can(module, action)) {
     return (
-      <div className="mx-auto mt-16 max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <div className="surface mx-auto mt-16 max-w-md rounded-3xl p-8 text-center">
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600"><ShieldCheck size={28} /></div>
         <h1 className="text-lg font-semibold text-slate-900">Access restricted</h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -103,28 +105,33 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
 
   return (
     <>
-      {open && <div className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" onClick={onClose} />}
-      <aside className={cx("no-print fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-navy-900 text-slate-300 transition-transform lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
-        <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
-          {company.logo ? <img src={company.logo} alt="" className="h-9 w-9 rounded-lg object-cover" /> :
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">{company.logoText}</div>}
+      {open && <div className="anim-fade fixed inset-0 z-40 bg-[#141a3a]/40 backdrop-blur-sm lg:hidden" onClick={onClose} />}
+      <aside className={cx("no-print fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-hidden border-r border-slate-200/70 bg-white/85 text-slate-600 shadow-[4px_0_24px_-16px_rgb(29_39_66/0.35)] backdrop-blur-xl transition-transform duration-300 lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
+        <span aria-hidden className="pointer-events-none absolute -left-20 -top-24 h-56 w-56 rounded-full bg-[#3657e8]/10 blur-3xl" />
+        <div className="relative flex h-16 items-center gap-3 border-b border-slate-200/70 px-5">
+          {company.logo ? <img src={company.logo} alt="" className="h-9 w-9 rounded-xl object-cover ring-1 ring-slate-200" /> :
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#f5a524] to-[#f0782f] text-sm font-extrabold text-white shadow-[0_6px_16px_-6px_rgb(245_165_36/0.8)]">{company.logoText}</div>}
           <div className="min-w-0 leading-tight">
-            <div className="truncate text-sm font-semibold text-white">{company.name}</div>
-            <div className="text-[11px] text-slate-400">EMI Management System</div>
+            <div className="truncate text-sm font-bold text-ink">{company.name}</div>
+            <div className="text-[11px] text-slate-500">EMI Management System</div>
           </div>
-          <button type="button" onClick={onClose} className="ml-auto rounded p-1 text-slate-400 hover:text-white lg:hidden" aria-label="Close menu"><X size={18} /></button>
+          <button type="button" onClick={onClose} className="ml-auto rounded p-1 text-slate-400 hover:text-slate-700 lg:hidden" aria-label="Close menu"><X size={18} /></button>
         </div>
-        <nav className="dark-scroll flex-1 overflow-y-auto px-3 py-4">
+        <nav className="thin-scroll relative flex-1 overflow-y-auto px-3 py-4">
           {groups.map(({ g, items }) => (
             <div key={g} className="mb-4">
-              <div className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">{g}</div>
+              <div className="mb-1.5 px-3 text-[11.5px] font-semibold text-slate-400">{g}</div>
               {items.map((m) => {
                 const active = path === m.href || path.startsWith(m.href + "/");
                 return (
                   <Link key={m.key} href={m.href} onClick={onClose}
-                    className={cx("mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] transition",
-                      active ? "bg-primary text-white shadow" : "hover:bg-navy-800 hover:text-white")}>
-                    {ICONS[m.key]}
+                    className={cx("group relative mb-0.5 flex items-center gap-3 rounded-xl px-2 py-1.5 text-[13.5px] font-medium transition",
+                      active ? "bg-primary/[0.08] font-semibold text-primary" : "hover:bg-slate-900/[0.04] hover:text-ink")}>
+                    {active && <span aria-hidden className="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-primary" />}
+                    <span className={cx("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition [&_svg]:stroke-[1.75]",
+                      MODULE_TONE[m.key].soft, active && "bg-white shadow-[0_1px_3px_rgb(29_39_66/0.12)]")}>
+                      {MODULE_ICON[m.key](17)}
+                    </span>
                     <span className="truncate">{(me.role === "Agent" && AGENT_LABEL[m.key]) || m.label}</span>
                   </Link>
                 );
@@ -132,12 +139,12 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
             </div>
           ))}
         </nav>
-        <div className="border-t border-white/10 p-3">
-          <div className="flex items-center gap-3 rounded-lg bg-navy-800 px-3 py-2.5">
+        <div className="relative border-t border-slate-200/70 p-3">
+          <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200/70">
             <Avatar name={me.name} size={32} />
             <div className="min-w-0 leading-tight">
-              <div className="truncate text-sm font-medium text-white">{me.name}</div>
-              <div className="text-[11px] text-slate-400">{roleName(db, me)}</div>
+              <div className="truncate text-sm font-semibold text-ink">{me.name}</div>
+              <div className="text-[11px] text-slate-500">{roleName(db, me)}</div>
             </div>
           </div>
         </div>
@@ -177,10 +184,11 @@ function Header({ onMenu }: { onMenu: () => void }) {
   const activeUsers = db.users.filter((u) => u.status === "Active" && !u.deletedAt);
 
   return (
-    <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/95 px-3 backdrop-blur sm:px-6 lg:px-8" ref={ref}>
+    <>
+    <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-white/60 bg-white/60 px-3 shadow-[0_1px_0_rgb(29_39_66/0.04),0_8px_24px_-18px_rgb(29_39_66/0.35)] backdrop-blur-xl backdrop-saturate-150 sm:px-6 lg:px-8" ref={ref}>
       <button type="button" onClick={onMenu} className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Open menu"><Menu size={20} /></button>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-base font-semibold text-slate-900">{title}</div>
+        <div className="truncate text-base font-bold text-ink">{title}</div>
         <div className="hidden text-xs text-slate-500 sm:block">{new Date().toLocaleDateString("en-IN", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</div>
       </div>
 
@@ -191,7 +199,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
           <Code2 size={14} /> <span className="hidden sm:inline">Dev: switch user</span><ChevronDown size={14} />
         </button>
         {menu === "role" && (
-          <div className="absolute right-0 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+          <div className="surface-pop anim-pop absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl">
             <div className="border-b border-slate-100 px-4 py-2.5 text-xs text-slate-500">Development only: log in as another user to check role-based access.</div>
             {(["Admin", "Office", "Agent"] as const).map((role) => (
               <div key={role} className="py-1">
@@ -213,12 +221,12 @@ function Header({ onMenu }: { onMenu: () => void }) {
 
       {/* Notifications */}
       <div className="relative">
-        <button type="button" onClick={() => setMenu(menu === "bell" ? "" : "bell")} className="relative rounded-full p-2 text-slate-600 hover:bg-slate-100" aria-label="Notifications">
+        <button type="button" onClick={() => setMenu(menu === "bell" ? "" : "bell")} className="relative rounded-full p-2 text-slate-600 transition hover:bg-white hover:text-primary hover:shadow-[0_4px_12px_-4px_rgb(54_87_232/0.35)]" aria-label="Notifications">
           <Bell size={20} />
-          {unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unread}</span>}
+          {unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-red-500 px-1 text-[10px] font-bold text-white shadow-[0_0_0_2px_white]">{unread}</span>}
         </button>
         {menu === "bell" && (
-          <div className="absolute right-0 mt-2 w-[min(92vw,360px)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+          <div className="surface-pop anim-pop absolute right-0 mt-2 w-[min(92vw,360px)] overflow-hidden rounded-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
               <span className="text-sm font-semibold">Notifications</span>
               {unread > 0 && <button type="button" className="text-xs text-primary hover:underline" onClick={() => markAllRead(me.id)}>Mark all read</button>}
@@ -244,7 +252,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
 
       {/* Profile */}
       <div className="relative">
-        <button type="button" onClick={() => setMenu(menu === "user" ? "" : "user")} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-slate-100">
+        <button type="button" onClick={() => setMenu(menu === "user" ? "" : "user")} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-white hover:shadow-[0_4px_12px_-6px_rgb(29_39_66/0.3)]">
           <Avatar name={me.name} size={32} />
           <span className="hidden text-left leading-tight md:block">
             <span className="block text-sm font-medium text-slate-800">{me.name}</span>
@@ -253,7 +261,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
           <ChevronDown size={14} className="hidden text-slate-400 md:block" />
         </button>
         {menu === "user" && (
-          <div className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+          <div className="surface-pop anim-pop absolute right-0 mt-2 w-64 overflow-hidden rounded-2xl">
             <div className="border-b border-slate-100 px-4 py-3">
               <div className="text-sm font-semibold text-slate-900">{me.name}</div>
               <div className="text-xs text-slate-500">@{me.username} · {roleName(db, me)}</div>
@@ -273,8 +281,9 @@ function Header({ onMenu }: { onMenu: () => void }) {
           </div>
         )}
       </div>
-      <ChangePassword open={pwOpen} onClose={() => setPwOpen(false)} />
     </header>
+    <ChangePassword open={pwOpen} onClose={() => setPwOpen(false)} />
+    </>
   );
 }
 

@@ -75,11 +75,12 @@ export const inRange = (s: string, from: string, to: string) => {
   return d >= from && d <= to;
 };
 
-export type RangePreset = "today" | "yesterday" | "week" | "month" | "last30" | "custom";
+export type RangePreset = "all" | "today" | "yesterday" | "week" | "month" | "last30" | "custom";
 export interface DateRange { from: string; to: string; label: string }
 export function getRange(preset: RangePreset, custom?: { from: string; to: string }): DateRange {
   const t = today();
   switch (preset) {
+    case "all": return { from: "0000-01-01", to: "9999-12-31", label: "All dates" };
     case "yesterday": return { from: addDays(t, -1), to: addDays(t, -1), label: "Yesterday" };
     case "week": return { from: weekStart(t), to: t, label: "This week" };
     case "month": return { from: monthStart(t), to: t, label: "This month" };

@@ -67,7 +67,7 @@ export function SettingsPage() {
     <>
       <PageHeader title="Settings" subtitle="Company profile and application configuration" crumbs={[{ label: "Home", href: "/dashboard" }, { label: "Administration" }, { label: "Settings" }]} />
       <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
-        <nav className="thin-scroll flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-2 shadow-sm lg:h-fit lg:flex-col">
+        <nav className="thin-scroll flex gap-1 overflow-x-auto surface rounded-2xl p-2 lg:h-fit lg:flex-col">
           {SECTIONS.map((s) => (
             <button key={s.key} type="button" onClick={() => setSec(s.key)}
               className={cx("flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm transition", sec === s.key ? "bg-blue-50 font-medium text-primary" : "text-slate-600 hover:bg-slate-50")}>

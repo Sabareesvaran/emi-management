@@ -1,29 +1,97 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--font-app), "Segoe UI", system-ui, sans-serif;
   --color-navy-950: #071428;
   --color-navy-900: #0b1f3a;
   --color-navy-800: #12294a;
   --color-navy-700: #1b3760;
   --color-navy-600: #284a7a;
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8;
-  --color-page: #f3f5f9;
+  --color-primary: #3657e8;      /* peacock blue */
+  --color-primary-dark: #2a44c4;
+  --color-marigold: #f5a524;     /* accent: active menu marker, highlights */
+  --color-ink: #1d2742;
+  --color-page: #eef2fa;         /* misty canvas */
 }
 
-html, body { background: var(--color-page); color: #0f172a; }
-body { font-feature-settings: "tnum" 1; }
+html, body { background: var(--color-page); color: var(--color-ink); }
+body { font-feature-settings: "tnum" 1, "cv11" 1; letter-spacing: -0.005em; }
+h1, h2, h3 { letter-spacing: -0.015em; }
+
+/* ---------- surfaces ----------
+   cards: frosted glass over the page glow, two-layer shadow tinted blue (not flat grey) */
+:root {
+  --shadow-card: 0 1px 2px rgb(29 39 66 / 0.05), 0 10px 30px -14px rgb(54 87 232 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(29 39 66 / 0.06), 0 18px 40px -16px rgb(54 87 232 / 0.32);
+  --shadow-pop: 0 24px 60px -18px rgb(29 39 66 / 0.35), 0 6px 18px -6px rgb(29 39 66 / 0.12);
+  --mod: 79 70 229; /* the current section's colour (set by the app shell) */
+}
+@layer components {
+  /* no backdrop-filter here: it would trap popups (position: fixed) rendered inside a card */
+  .surface {
+    background: rgb(255 255 255 / 0.9);
+    border: 1px solid rgb(255 255 255 / 0.85);
+    box-shadow: var(--shadow-card), inset 0 1px 0 rgb(255 255 255 / 0.8);
+  }
+  .surface-pop {
+    background: rgb(255 255 255 / 0.92);
+    -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgb(226 232 240 / 0.9);
+    box-shadow: var(--shadow-pop);
+  }
+  .lift { transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+  .lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+}
+
+/* ---------- page glow: soft blurred colour behind the content, tinted by the current section ---------- */
+.app-aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.app-aurora::before, .app-aurora::after, .app-aurora > i {
+  content: ""; position: absolute; border-radius: 9999px; filter: blur(80px); opacity: 0.55;
+  transition: background 600ms ease;
+}
+.app-aurora::before { width: 46vw; height: 46vw; top: -18vw; right: -10vw; background: rgb(var(--mod) / 0.35); }
+.app-aurora::after { width: 38vw; height: 38vw; bottom: -16vw; left: 8vw; background: rgb(54 87 232 / 0.18); }
+.app-aurora > i { width: 26vw; height: 26vw; top: 30%; left: 42%; background: rgb(245 165 36 / 0.12); }
+
+/* ---------- motion: one gentle rise when a page opens; pop-ins for things the user opens ---------- */
+@keyframes page-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes toast-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.anim-page { animation: page-rise 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.anim-pop { animation: pop-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-fade { animation: fade-in 160ms ease-out both; }
+.anim-toast { animation: toast-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* login card: inputs on dark glass */
+.glass-card .input { background: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.22); color: #fff; box-shadow: none; padding-top: 0.6rem; padding-bottom: 0.6rem; }
+.glass-card .input::placeholder { color: rgb(255 255 255 / 0.45); }
+.glass-card .input:hover { border-color: rgb(255 255 255 / 0.35); }
+.glass-card .input:focus { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.6); --tw-ring-color: rgb(255 255 255 / 0.15); }
+.glass-card .input.invalid { border-color: rgb(253 164 175 / 0.8); }
+.glass-card .input:-webkit-autofill { -webkit-text-fill-color: #fff; transition: background-color 9999s; caret-color: #fff; }
+
+/* login scenes: slow zoom on the photo, the headline rises in, the progress bar fills over the slide's time */
+@keyframes scene-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes scene-progress { from { width: 0; } to { width: 100%; } }
+.scene-zoom { animation: scene-zoom 9s cubic-bezier(0.2, 0.6, 0.3, 1) both; }
+.scene-text { animation: page-rise 800ms 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.scene-progress { animation: scene-progress linear both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-page, .anim-pop, .anim-fade, .anim-toast { animation: none; }
+  .scene-zoom, .scene-text { animation: none; }
+  .lift:hover { transform: none; }
+}
 
 /* Thin scrollbars for tables / sidebar */
 /* height = horizontal scrollbar: kept larger so wide tables are easy to grab and drag */
 .thin-scroll::-webkit-scrollbar { width: 6px; height: 14px; }
-.thin-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
-.thin-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 7px; border: 3px solid #f1f5f9; }
+.thin-scroll::-webkit-scrollbar-track { background: rgb(241 245 249 / 0.7); }
+.thin-scroll::-webkit-scrollbar-thumb { background: #a5b1c6; border-radius: 7px; border: 3px solid #f1f5f9; }
 .thin-scroll::-webkit-scrollbar-thumb:hover { background: #64748b; }
 .thin-scroll::-webkit-scrollbar-thumb:active { background: #475569; }
 .dark-scroll::-webkit-scrollbar { width: 6px; }
-.dark-scroll::-webkit-scrollbar-thumb { background: #284a7a; border-radius: 3px; }
+.dark-scroll::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.14); border-radius: 3px; }
 
 /* Top page-load progress bar (RouteProgress) */
 .route-progress-bar {
@@ -56,10 +124,12 @@ body { font-feature-settings: "tnum" 1; }
 /* Form controls – in the components layer so utility classes (e.g. pl-9) can override them */
 @layer components {
   .input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition
-      placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-500;
+    @apply w-full rounded-[10px] border border-slate-200 bg-white/90 px-3 py-2 text-sm text-slate-900 outline-none transition
+      placeholder:text-slate-400 hover:border-slate-300 focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/12
+      disabled:bg-slate-100 disabled:text-slate-500;
+    box-shadow: inset 0 1px 2px rgb(29 39 66 / 0.04);
   }
-  .input.invalid { @apply border-red-500 ring-2 ring-red-100; }
+  .input.invalid { @apply border-red-400 ring-4 ring-red-500/10; }
   select.input { @apply pr-8; }
 }
 
@@ -70,6 +140,8 @@ body { font-feature-settings: "tnum" 1; }
   body * { visibility: hidden !important; }
   .print-area, .print-area * { visibility: visible !important; }
   .print-area { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: none !important; }
+  .app-aurora { display: none !important; }
+  .surface, .surface-pop { background: #fff !important; backdrop-filter: none !important; box-shadow: none !important; }
   .no-print { display: none !important; }
   /* a print sheet portalled to <body>: drop the rest of the page so it prints on its own, without blank trailing pages */
   body:has(> .print-portal) > *:not(.print-portal) { display: none !important; }

@@ -1,16 +1,17 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, Eye, MessageSquare, Wallet } from "lucide-react";
+import { AlertTriangle, Eye, ListChecks, MessageSquare, Printer, Wallet } from "lucide-react";
 import { useViewState } from "@/lib/nav";
 import { useCan, useDB } from "@/lib/store";
 import { AGE_BUCKETS, ageBucket, inScope, overdueAccounts, type AccountView } from "@/lib/selectors";
-import { cx, fmtDate, match, money, phone, sum, today } from "@/lib/utils";
+import { fmtDate, match, money, num, phone, sum, today } from "@/lib/utils";
 import { downloadExcel } from "@/lib/excel";
-import { Badge, Card, IconButton, Kpi, PageHeader, SearchInput } from "@/components/ui";
+import { Badge, Button, Card, IconButton, Kpi, PageHeader, SearchInput } from "@/components/ui";
 import { ReminderModal } from "@/components/ReminderModal";
 import { DataTable, type Column } from "@/components/ui/DataTable";
-import { AgentCell, CustomerCell, ExportButtons, LinkText, useScope } from "@/components/common";
+import { AgentCell, CustomerCell, DateFilter, ExportButtons, LinkText, useDateRange, useScope } from "@/components/common";
+import { AgentPrintSheet, usePrintSheet } from "@/features/dashboard/OfficeDashboard";
 
 const BUCKET_TONE = ["amber", "orange", "red", "red"] as const;
 
@@ -25,18 +26,26 @@ export function OverduePage() {
   const [agentId, setAgentId] = useViewState("agentId", "");
   const [q, setQ] = useViewState("q", "");
   const isAgent = scope.role === "Agent";
+  // date range = when the missed EMIs fell due: an account is listed if any of its overdue EMIs is in the range
+  const dr = useDateRange("all");
+  const { from, to } = dr.range;
+  const [printing, print] = usePrintSheet();
 
   const all = useMemo(() => overdueAccounts(db).filter((a) => inScope(scope, a.customer.areaId)), [db, scope]);
   const areas = db.areas.filter((a) => inScope(scope, a.id));
   const rows = all.filter((a) =>
     (!age || ageBucket(a.daysOverdue) === age) && (!areaId || a.customer.areaId === areaId) &&
     (!agentId || a.area.agentId === agentId) &&
+    a.overdueRows.some((r) => r.due >= from && r.due <= to) &&
     match(q, a.customer.name, a.customer.mobile, a.id, a.product.name));
 
-  const buckets = AGE_BUCKETS.map((b) => {
-    const list = all.filter((a) => ageBucket(a.daysOverdue) === b);
-    return { b, count: list.length, amount: sum(list, (a) => a.overdueAmt) };
-  });
+  const emis = sum(rows, (a) => a.overdueRows.length);
+  const filterNote = [
+    dr.preset !== "all" && `Due between ${fmtDate(from)} and ${fmtDate(to)}`,
+    areaId && `Area: ${areas.find((x) => x.id === areaId)?.name}`,
+    agentId && `Agent: ${db.agents.find((x) => x.id === agentId)?.name}`,
+    age && `Overdue ${age}`, q && `Search: “${q}”`,
+  ].filter(Boolean).join(" · ");
 
   // reminder goes from the user's own phone (WhatsApp / SMS app opens with the message ready)
   const [reminding, setReminding] = useState<AccountView | null>(null);
@@ -70,21 +79,23 @@ export function OverduePage() {
     { label: "Due Amount", value: (a) => a.overdueAmt }, { label: "Oldest Due Date", value: (a) => a.overdueRows[0]?.due },
     { label: "Days Overdue", value: (a) => a.daysOverdue }, { label: "Ageing", value: (a) => ageBucket(a.daysOverdue) },
     { label: "Total Outstanding", value: (a) => a.outstanding }, { label: "Last Payment", value: (a) => a.lastPayment?.at.slice(0, 10) || "" },
-  ], rows, ["Total", "", "", "", "", "", sum(rows, (a) => a.overdueAmt), "", "", "", sum(rows, (a) => a.outstanding), ""], { title: "Overdue EMI Accounts", subtitle: `As of ${fmtDate(today())}` });
+  ], rows, ["Total", "", "", "", "", "", sum(rows, (a) => a.overdueAmt), "", "", "", sum(rows, (a) => a.outstanding), ""], { title: "Overdue EMI Accounts", subtitle: `As of ${fmtDate(today())}${filterNote ? ` · ${filterNote}` : ""}` });
 
   return (
     <>
       <PageHeader title={isAgent ? "Overdue Customers" : "Overdue Accounts"}
         subtitle={isAgent ? "Overdue customers in your assigned areas" : "Accounts with one or more instalments past the due date"}
         crumbs={[{ label: "Home", href: "/dashboard" }, { label: "Collection Management" }, { label: "Overdue Accounts" }]}
-        actions={<ExportButtons onExcel={exportCsv} />} />
+        actions={<>
+          <Button variant="secondary" icon={<Printer size={16} />} disabled={!rows.length} onClick={print}>Print report</Button>
+          <ExportButtons onExcel={exportCsv} />
+        </>} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {buckets.map((b, i) => (
-          <button key={b.b} type="button" onClick={() => setAge(age === b.b ? "" : b.b)} className={cx("rounded-xl text-left ring-offset-2 transition", age === b.b && "ring-2 ring-primary")}>
-            <Kpi label={`Overdue ${b.b}`} value={`${b.count} accounts`} sub={money(b.amount)} icon={<AlertTriangle size={20} />} tone={(["amber", "orange", "red", "red"] as const)[i]} />
-          </button>
-        ))}
+      <div className="mb-4"><DateFilter state={dr} presets={["all", "week", "month", "last30", "custom"]} /></div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Kpi label="Total overdue EMIs" value={num(emis)} sub={`in ${num(rows.length)} accounts`} icon={<ListChecks size={20} />} tone="amber" />
+        <Kpi label="Total overdue amount" value={money(sum(rows, (a) => a.overdueAmt))} sub={`${money(sum(rows, (a) => a.outstanding))} total outstanding`} icon={<AlertTriangle size={20} />} tone="red" alert={rows.length > 0} />
       </div>
 
       <Card className="mt-5" bodyClass="p-0">
@@ -110,6 +121,16 @@ export function OverduePage() {
           footer={<tr><td className="px-4 py-3" colSpan={4}>Total ({rows.length})</td><td className="px-4 py-3 text-right text-red-600">{money(sum(rows, (a) => a.overdueAmt))}</td><td colSpan={2} /><td className="px-4 py-3 text-right">{money(sum(rows, (a) => a.outstanding))}</td><td colSpan={2} /></tr>} />
       </Card>
       <ReminderModal account={reminding} onClose={() => setReminding(null)} />
+      {printing && (
+        <AgentPrintSheet title={`Overdue EMI accounts – as of ${fmtDate(today())}`} rows={[...rows].sort((x, y) => y.daysOverdue - x.daysOverdue)} rowKey={(a) => a.id} account={(a) => a}
+          filterNote={filterNote} unit="accounts" amount={(a) => a.overdueAmt}
+          cols={[
+            { label: "Overdue EMIs", cell: (a) => `${a.overdueRows.length} × ${money(a.inst)}` },
+            { label: "Since", cell: (a) => fmtDate(a.overdueRows[0].due) },
+            { label: "Days", right: true, cell: (a) => String(a.daysOverdue) },
+            { label: "Overdue amount", right: true, cell: (a) => money(a.overdueAmt), total: true },
+          ]} />
+      )}
     </>
   );
 }

@@ -27,7 +27,7 @@ export function useDateRange(initial: RangePreset = "today") {
   return { preset, setPreset, custom, setCustom, range };
 }
 export function DateFilter({ state, presets = ["today", "week", "month", "custom"] }: { state: ReturnType<typeof useDateRange>; presets?: RangePreset[] }) {
-  const labels: Record<RangePreset, string> = { today: "Today", yesterday: "Yesterday", week: "This week", month: "This month", last30: "Last 30 days", custom: "Custom" };
+  const labels: Record<RangePreset, string> = { all: "All dates", today: "Today", yesterday: "Yesterday", week: "This week", month: "This month", last30: "Last 30 days", custom: "Custom" };
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Segmented options={presets.map((p) => ({ key: p, label: labels[p] }))} value={state.preset} onChange={state.setPreset} />

@@ -83,12 +83,12 @@ export function DataTable<T>({
       <div className="thin-scroll overflow-x-auto">
         <table ref={tableRef} className="w-full min-w-max text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <tr className="border-b border-slate-200/70 bg-slate-50/80 text-left text-xs font-bold text-slate-500">
               {columns.map((c) => (
                 <th key={c.key} ref={c.stickyRight ? (el) => { thRefs.current[c.key] = el; } : undefined} style={stickyStyle(c)}
                   className={cx(pad, "select-none whitespace-nowrap", c.align === "right" && "text-right", c.align === "center" && "text-center", c.hideOnMobile && "hidden md:table-cell", stickyCls(c), c.stickyRight && "bg-slate-50")}>
                   {c.key.startsWith("_") ? c.label : (
-                    <button type="button" className="inline-flex items-center gap-1 uppercase hover:text-slate-800"
+                    <button type="button" className="inline-flex items-center gap-1 hover:text-slate-800"
                       onClick={() => setSort((s) => (s?.key === c.key ? { key: c.key, dir: s.dir === "asc" ? "desc" : "asc" } : { key: c.key, dir: "asc" }))}>
                       {c.label}
                       {sort?.key === c.key && (sort.dir === "asc" ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
@@ -103,7 +103,7 @@ export function DataTable<T>({
               const hl = highlight?.(r);
               return (
                 <tr key={rowKey(r)} onClick={onRowClick ? () => onRowClick(r) : undefined}
-                  className={cx("group border-b border-slate-100 last:border-0", onRowClick && "cursor-pointer hover:bg-blue-50/40", hl || "hover:bg-slate-50/60")}>
+                  className={cx("group border-b border-slate-100/80 transition-colors last:border-0", onRowClick && "cursor-pointer hover:bg-primary/[0.04]", hl || "hover:bg-indigo-50/40")}>
                   {columns.map((c) => (
                     <td key={c.key} style={stickyStyle(c)}
                       className={cx(pad, "whitespace-nowrap text-slate-700", c.align === "right" && "text-right tabular-nums", c.align === "center" && "text-center", c.hideOnMobile && "hidden md:table-cell", stickyCls(c), c.stickyRight && "bg-white", c.className)}>
@@ -116,7 +116,7 @@ export function DataTable<T>({
               );
             })}
           </tbody>
-          {footer && view.length > 0 && <tfoot className="border-t-2 border-slate-200 bg-slate-50 font-semibold">{footer}</tfoot>}
+          {footer && view.length > 0 && <tfoot className="border-t-2 border-slate-200/80 bg-indigo-50/40 font-bold">{footer}</tfoot>}
         </table>
         {rows.length === 0 && (empty || <Empty />)}
       </div>

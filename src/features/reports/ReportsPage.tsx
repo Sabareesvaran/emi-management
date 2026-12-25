@@ -200,7 +200,7 @@ export function ReportsPage() {
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {out.kpis.map((k) => (
-            <div key={k.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div key={k.label} className="surface rounded-2xl p-4">
               <div className="text-xs font-medium text-slate-500">{k.label}</div>
               <div className="mt-1 truncate text-lg font-semibold text-slate-900">{k.value}</div>
               {k.sub && <div className="text-xs text-slate-500">{k.sub}</div>}

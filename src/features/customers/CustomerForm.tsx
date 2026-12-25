@@ -145,7 +145,7 @@ export function CustomerForm({ id, onCreated, onCancel }: { id?: string; onCreat
 
   if (saved) {
     return (
-      <div className="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto max-w-lg surface rounded-3xl p-8 text-center">
         <CheckCircle2 size={48} className="mx-auto text-emerald-500" />
         <h1 className="mt-3 text-xl font-semibold">Customer registered</h1>
         <p className="mt-1 text-sm text-slate-500"><b>{v.name}</b> · {saved} · {area?.name}</p>

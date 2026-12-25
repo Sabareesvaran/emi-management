@@ -56,7 +56,7 @@ export function OfficeDashboard() {
 
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {actions.map((a) => (
-          <Link key={a.href} href={a.href} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-300 hover:shadow">
+          <Link key={a.href} href={a.href} className="flex items-center gap-3 surface lift rounded-2xl p-4">
             <span className={`flex h-11 w-11 items-center justify-center rounded-lg ${a.tone}`}>{a.icon}</span>
             <span className="text-sm font-semibold text-slate-800">{a.label}</span>
           </Link>
@@ -121,7 +121,7 @@ function CardTotals({ items }: { items: { label: string; value: string; strong?:
 }
 
 /** Renders a print sheet only while printing, so each card's Print button prints just its own list. */
-function usePrintSheet() {
+export function usePrintSheet() {
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!on) return;
@@ -332,7 +332,7 @@ function OverdueCard({ rows }: { rows: OverdueRow[] }) {
 interface PrintCol<T> { label: string; cell: (r: T) => string; right?: boolean; total?: boolean | ((r: T) => number) }
 /** Printable list – one page per collection agent (to hand out), with blank columns to write in the collection by hand.
     Rendered straight under <body> so that, when printing, everything else can be removed from the page. */
-function AgentPrintSheet<T>({ title, rows, rowKey, account, cols, amount, unit, filterNote, collectedCell }: {
+export function AgentPrintSheet<T>({ title, rows, rowKey, account, cols, amount, unit, filterNote, collectedCell }: {
   title: string; rows: T[]; rowKey: (r: T) => string; account: (r: T) => AccountView; cols: PrintCol<T>[];
   amount: (r: T) => number; unit: string; filterNote: string; collectedCell?: (r: T) => string;
 }) {
@@ -373,7 +373,7 @@ function AgentPrintSheet<T>({ title, rows, rowKey, account, cols, amount, unit, 
                   <tr key={rowKey(r)}>
                     <td className={td}>{i + 1}</td><td className={tdn}>{a.id}</td>
                     <td className={td}>{a.customer.name}<div className="text-[10px]">{a.customer.doorNo}, {a.customer.street}, {a.customer.town}</div></td>
-                    <td className={tdn}>{phone(a.customer.mobile)}</td><td className={tdn}>{a.area.code}</td>
+                    <td className={tdn}>{phone(a.customer.mobile)}</td><td className={td}>{a.area.name}</td>
                     {cols.map((c) => <td key={c.label} className={`${tdn} ${c.right ? "text-right tabular-nums" : ""}`}>{c.cell(r)}</td>)}
                     <td className={tdn}>{collectedCell?.(r)}</td><td className={td} />
                   </tr>

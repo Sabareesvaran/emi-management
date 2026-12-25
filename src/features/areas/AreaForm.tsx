@@ -68,7 +68,7 @@ export function AreaForm({ id, onCreated, onCancel, initialName }: { id?: string
 
   if (saved) {
     return (
-      <div className="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto max-w-lg surface rounded-3xl p-8 text-center">
         <CheckCircle2 size={48} className="mx-auto text-emerald-500" />
         <h1 className="mt-3 text-xl font-semibold">Area created</h1>
         <p className="mt-1 text-sm text-slate-500"><b>{v.name}</b> · {v.code.toUpperCase()} · {saved}</p>

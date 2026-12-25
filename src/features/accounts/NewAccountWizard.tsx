@@ -207,7 +207,7 @@ export function NewAccountWizard() {
       )}
 
       {/* Stepper */}
-      <ol className="mb-5 flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-2 shadow-sm thin-scroll">
+      <ol className="mb-5 flex gap-1 overflow-x-auto surface rounded-2xl p-2 thin-scroll">
         {STEPS.map((t, i) => (
           <li key={t} className="flex-1">
             <button type="button" disabled={i > step} onClick={() => i < step && setStep(i)}

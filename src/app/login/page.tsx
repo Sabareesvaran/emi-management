@@ -1,9 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { BarChart3, Eye, EyeOff, Lock, MapPin, RotateCcw, ShieldCheck, User, Wallet } from "lucide-react";
+import { Eye, EyeOff, Lock, User } from "lucide-react";
+import { LoginScenes } from "@/components/LoginShowcase";
 import { SEED_PASSWORD, useStore } from "@/lib/store";
-import { DEV_TOOLS, TEMP_RESET_ON_LOGIN } from "@/lib/env";
+import { DEV_TOOLS } from "@/lib/env";
 import { Button, Modal, Toaster, toast } from "@/components/ui";
 import { cx } from "@/lib/utils";
 
@@ -41,10 +42,6 @@ export default function LoginPage() {
   const [err, setErr] = useState<{ username?: string; password?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
-  // TEMPORARY – see TEMP_RESET_ON_LOGIN
-  const [resetOpen, setResetOpen] = useState(false);
-  const resetToSeed = useStore((s) => s.resetToSeed);
-  const doReset = () => { resetToSeed(); setResetOpen(false); toast.success("Data has been reset to the initial seed data."); };
 
   useEffect(() => { if (mounted && uid) router.replace("/dashboard"); }, [mounted, uid, router]);
 
@@ -67,74 +64,54 @@ export default function LoginPage() {
 
   if (!mounted) return null;
   return (
-    <div className="flex min-h-screen bg-page">
-      {/* Brand panel */}
-      <div className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-navy-900 p-10 text-white lg:flex">
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/20" />
-        <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-white/5" />
-        <div className="relative flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-lg font-bold">{company.logoText}</div>
-          <div><div className="text-lg font-semibold">{company.name}</div><div className="text-xs text-slate-400">{company.tagline}</div></div>
-        </div>
-        <div className="relative max-w-md">
-          <h1 className="text-3xl font-semibold leading-tight">Home Appliance<br />EMI Management System</h1>
-          <p className="mt-3 text-sm text-slate-300">One connected system for customer registration, EMI accounts, area-wise field collections and management reporting.</p>
-          <ul className="mt-8 space-y-4 text-sm">
-            {[
-              [<MapPin key="1" size={18} />, "Area-based customer management with assigned collection agents"],
-              [<Wallet key="2" size={18} />, "Office and field payment collection with instant receipts"],
-              [<BarChart3 key="3" size={18} />, "Live dashboards, overdue ageing and agent performance"],
-              [<ShieldCheck key="4" size={18} />, "Role-based access for Admin, Office and Agents"],
-            ].map(([i, t], k) => (
-              <li key={k} className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-blue-300">{i}</span>{t}</li>
-            ))}
-          </ul>
-        </div>
-        <div className="relative text-xs text-slate-500">© {new Date().getFullYear()} {company.name}</div>
-      </div>
+    <div className="relative min-h-screen overflow-hidden">
+      {/* full-screen photo scenes about the system */}
+      <LoginScenes />
 
-      {/* Form */}
-      <div className="flex flex-1 items-center justify-center px-4 py-10">
-        <div className="w-full max-w-md">
-          <div className="mb-6 flex items-center gap-3 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary font-bold text-white">{company.logoText}</div>
-            <div><div className="font-semibold">{company.name}</div><div className="text-xs text-slate-500">EMI Management System</div></div>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-xl font-semibold text-slate-900">Sign in</h2>
-            <p className="mt-1 text-sm text-slate-500">Enter your credentials to access your account.</p>
-            <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
+      {/* Form: a frosted card floating over the photos */}
+      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 pb-20 pt-10 lg:pb-44">
+        <div className="w-full max-w-[420px]">
+          <div className="glass-card anim-pop relative overflow-hidden rounded-[28px] border border-white/20 bg-[#0f1530]/45 p-7 text-white shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6),inset_0_1px_0_rgb(255_255_255/0.15)] backdrop-blur-2xl backdrop-saturate-150 sm:p-9">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#f5a524] via-[#f0782f] to-[#3657e8]" />
+            <div className="flex flex-col items-center text-center">
+              {company.logo ? <img src={company.logo} alt="" className="h-14 w-14 rounded-2xl object-cover ring-2 ring-white/25" /> :
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f5a524] to-[#f0782f] text-xl font-extrabold shadow-[0_10px_24px_-8px_rgb(245_165_36/0.9)]">{company.logoText}</div>}
+              <div className="mt-3 text-sm font-semibold text-white/80">{company.name}</div>
+              <h2 className="mt-4 text-[26px] font-extrabold tracking-tight">Welcome back</h2>
+              <p className="mt-1 text-sm text-white/65">Sign in to continue to your account.</p>
+            </div>
+            <form className="mt-7 space-y-4" onSubmit={submit} noValidate>
               <label className="block">
-                <span className="mb-1 block text-sm font-medium text-slate-700">Username</span>
+                <span className="mb-1.5 block text-sm font-medium text-white/80">Username</span>
                 <div className="relative">
-                  <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" />
                   <input className={cx("input pl-9", err.username && "invalid")} value={f.username} autoComplete="username"
                     onChange={(e) => { setF({ ...f, username: e.target.value }); setErr({}); }} placeholder="e.g. admin" />
                 </div>
-                {err.username && <span className="mt-1 block text-xs text-red-600">{err.username}</span>}
+                {err.username && <span className="mt-1 block text-xs text-rose-300">{err.username}</span>}
               </label>
               <label className="block">
-                <span className="mb-1 block text-sm font-medium text-slate-700">Password</span>
+                <span className="mb-1.5 block text-sm font-medium text-white/80">Password</span>
                 <div className="relative">
-                  <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50" />
                   <input type={show ? "text" : "password"} className={cx("input px-9", err.password && "invalid")} value={f.password} autoComplete="current-password"
                     onChange={(e) => { setF({ ...f, password: e.target.value }); setErr({}); }} placeholder="••••••••" />
-                  <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" aria-label="Toggle password visibility">{show ? <EyeOff size={16} /> : <Eye size={16} />}</button>
+                  <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white" aria-label="Toggle password visibility">{show ? <EyeOff size={16} /> : <Eye size={16} />}</button>
                 </div>
-                {err.password && <span className="mt-1 block text-xs text-red-600">{err.password}</span>}
+                {err.password && <span className="mt-1 block text-xs text-rose-300">{err.password}</span>}
               </label>
               <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 text-slate-600">
-                  <input type="checkbox" className="h-4 w-4 rounded border-slate-300 accent-primary" checked={f.remember} onChange={(e) => setF({ ...f, remember: e.target.checked })} /> Remember me
+                <label className="flex items-center gap-2 text-white/75">
+                  <input type="checkbox" className="h-4 w-4 rounded border-white/30 accent-[#f5a524]" checked={f.remember} onChange={(e) => setF({ ...f, remember: e.target.checked })} /> Remember me
                 </label>
-                <button type="button" onClick={() => { setForgotUser(f.username); setForgot(true); }} className="font-medium text-primary hover:underline">Forgot password?</button>
+                <button type="button" onClick={() => { setForgotUser(f.username); setForgot(true); }} className="font-medium text-[#ffc861] hover:underline">Forgot password?</button>
               </div>
-              {err.form && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{err.form}</div>}
-              <Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? "Signing in…" : "Login"}</Button>
+              {err.form && <div className="rounded-xl border border-rose-300/30 bg-rose-500/15 px-3 py-2 text-sm text-rose-100">{err.form}</div>}
+              <Button type="submit" size="lg" className="!mt-6 w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
             </form>
           </div>
 
-          {DEV_TOOLS && <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-3">
+          {DEV_TOOLS && <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white/85 p-3 backdrop-blur-xl">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Dev: quick login</span>
               <span className="text-xs text-slate-400">Development only · not in production</span>
@@ -151,22 +128,8 @@ export default function LoginPage() {
             </div>
           </div>}
 
-          {/* TEMPORARY – remove with TEMP_RESET_ON_LOGIN */}
-          {TEMP_RESET_ON_LOGIN && (
-            <div className="mt-4 text-center">
-              <button type="button" onClick={() => setResetOpen(true)} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-red-600">
-                <RotateCcw size={13} /> Reset data
-              </button>
-            </div>
-          )}
         </div>
       </div>
-      {TEMP_RESET_ON_LOGIN && (
-        <Modal open={resetOpen} onClose={() => setResetOpen(false)} title="Reset data?" size="sm"
-          footer={<><Button variant="secondary" onClick={() => setResetOpen(false)}>Cancel</Button><Button variant="danger" onClick={doReset}>Reset data</Button></>}>
-          <p className="text-sm text-slate-600">All customers, EMI accounts, payments and other changes stored in this browser will be cleared and replaced with the initial seed data. This cannot be undone.</p>
-        </Modal>
-      )}
       <Modal open={forgot} onClose={() => setForgot(false)} title="Forgot password" size="sm"
         footer={<><Button variant="secondary" onClick={() => setForgot(false)}>Close</Button><Button onClick={requestReset}>Send request</Button></>}>
         <p className="text-sm text-slate-600">Enter your username. The administrator will reset your password and share a temporary password with you.</p>

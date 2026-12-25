@@ -13,13 +13,13 @@ export default function Loading() {
       </div>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div key={i} className="surface rounded-2xl p-4">
             <Bone className="h-3 w-20" />
             <Bone className="mt-3 h-6 w-24" />
           </div>
         ))}
       </div>
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="surface rounded-2xl">
         <div className="flex gap-3 border-b border-slate-100 p-4">
           <Bone className="h-9 flex-1 rounded-lg" />
           <Bone className="hidden h-9 w-40 rounded-lg sm:block" />

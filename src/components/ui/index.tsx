@@ -7,23 +7,24 @@ import { create } from "zustand";
 import { cx, initials } from "@/lib/utils";
 import { setPageTitle, usePrevPage } from "@/lib/nav";
 import { usePathname } from "next/navigation";
+import { MODULE_ICON, MODULE_TONE, moduleOfPath } from "@/components/moduleTheme";
 
 /* ---------------- Buttons ---------------- */
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "success" | "outline";
 const BTN: Record<BtnVariant, string> = {
-  primary: "bg-primary text-white hover:bg-primary-dark shadow-sm",
-  secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-sm",
-  outline: "bg-white text-primary border border-blue-200 hover:bg-blue-50",
-  ghost: "text-slate-600 hover:bg-slate-100",
-  danger: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
-  success: "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm",
+  primary: "bg-gradient-to-b from-[#4a6af0] to-primary text-white shadow-[0_6px_16px_-6px_rgb(54_87_232/0.7),inset_0_1px_0_rgb(255_255_255/0.22)] hover:to-primary-dark hover:shadow-[0_8px_20px_-6px_rgb(54_87_232/0.8)]",
+  secondary: "bg-white/90 text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-white shadow-[0_1px_2px_rgb(29_39_66/0.06)]",
+  outline: "bg-white/80 text-primary border border-primary/25 hover:bg-primary/5 hover:border-primary/40",
+  ghost: "text-slate-600 hover:bg-slate-900/5",
+  danger: "bg-gradient-to-b from-rose-500 to-red-600 text-white shadow-[0_6px_16px_-6px_rgb(225_29_72/0.6)] hover:to-red-700",
+  success: "bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-[0_6px_16px_-6px_rgb(16_185_129/0.6)] hover:to-emerald-700",
 };
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: BtnVariant; size?: "sm" | "md" | "lg"; icon?: ReactNode; href?: string;
 }
 export function Button({ variant = "primary", size = "md", icon, href, className, children, ...rest }: ButtonProps) {
   const cls = cx(
-    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap",
+    "inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold transition duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none whitespace-nowrap",
     size === "sm" ? "px-2.5 py-1.5 text-xs" : size === "lg" ? "px-5 py-3 text-base" : "px-3.5 py-2 text-sm",
     BTN[variant], className
   );
@@ -32,7 +33,7 @@ export function Button({ variant = "primary", size = "md", icon, href, className
 }
 export function IconButton({ title, onClick, children, href, tone = "default" }: { title: string; onClick?: () => void; children: ReactNode; href?: string; tone?: "default" | "danger" | "primary" }) {
   const cls = cx("inline-flex h-8 w-8 items-center justify-center rounded-md transition",
-    tone === "danger" ? "text-red-600 hover:bg-red-50" : tone === "primary" ? "text-primary hover:bg-blue-50" : "text-slate-500 hover:bg-slate-100 hover:text-slate-800");
+    tone === "danger" ? "text-red-600 hover:bg-red-50" : tone === "primary" ? "text-primary hover:bg-primary/8" : "text-slate-500 hover:bg-slate-900/5 hover:text-slate-800");
   if (href) return <Link href={href} title={title} aria-label={title} className={cls}>{children}</Link>;
   return <button type="button" title={title} aria-label={title} onClick={onClick} className={cls}>{children}</button>;
 }
@@ -40,11 +41,11 @@ export function IconButton({ title, onClick, children, href, tone = "default" }:
 /* ---------------- Cards / layout ---------------- */
 export function Card({ title, subtitle, actions, children, className, bodyClass, id }: { title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; bodyClass?: string; id?: string }) {
   return (
-    <section id={id} className={cx("rounded-xl border border-slate-200 bg-white shadow-sm", className)}>
+    <section id={id} className={cx("surface rounded-2xl", className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 sm:px-5">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/60 px-4 py-3.5 sm:px-5">
           <div>
-            {title && <h3 className="text-[15px] font-semibold text-slate-800">{title}</h3>}
+            {title && <h3 className="text-[15px] font-bold text-ink">{title}</h3>}
             {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -64,6 +65,7 @@ export function PageHeader({ title, subtitle, crumbs, actions }: { title: string
   useEffect(() => { setPageTitle(pathname + window.location.search, title); }, [pathname, title]);
   const crumbParent = crumbs?.slice(1, -1).reverse().find((c) => c.href);
   const parent = prev ? { href: prev.url, label: prev.title || "previous page" } : crumbParent ? { href: crumbParent.href!, label: crumbParent.label } : null;
+  const mod = moduleOfPath(pathname);
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
@@ -80,11 +82,12 @@ export function PageHeader({ title, subtitle, crumbs, actions }: { title: string
         <div className="flex items-center gap-2">
           {parent && (
             <Link href={parent.href} title={`Back to ${parent.label}`} aria-label={`Back to ${parent.label}`}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-blue-300 hover:text-primary">
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/80 text-slate-500 shadow-[0_1px_2px_rgb(29_39_66/0.06)] backdrop-blur transition hover:-translate-x-0.5 hover:text-primary">
               <ArrowLeft size={16} />
             </Link>
           )}
-          <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">{title}</h1>
+          {!parent && <span aria-hidden className={cx("hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/80 ring-1 ring-slate-200/70 sm:inline-flex", MODULE_TONE[mod].text)}>{MODULE_ICON[mod](19)}</span>}
+          <h1 className="text-xl font-extrabold text-ink sm:text-[26px]">{title}</h1>
         </div>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
@@ -95,18 +98,29 @@ export function PageHeader({ title, subtitle, crumbs, actions }: { title: string
 
 /* ---------------- KPI tile ---------------- */
 const TONES = {
-  blue: "bg-blue-50 text-blue-600", green: "bg-emerald-50 text-emerald-600", amber: "bg-amber-50 text-amber-600",
-  red: "bg-red-50 text-red-600", violet: "bg-violet-50 text-violet-600", slate: "bg-slate-100 text-slate-600",
-  cyan: "bg-cyan-50 text-cyan-700", orange: "bg-orange-50 text-orange-600",
+  blue: "bg-blue-500/10 text-blue-600", green: "bg-emerald-500/10 text-emerald-600",
+  amber: "bg-amber-500/12 text-amber-600", red: "bg-rose-500/10 text-rose-600",
+  violet: "bg-violet-500/10 text-violet-600", slate: "bg-slate-500/10 text-slate-600",
+  cyan: "bg-cyan-500/10 text-cyan-700", orange: "bg-orange-500/10 text-orange-600",
+};
+/* light wash behind each KPI tile, so figures of different kinds are told apart at a glance */
+const TONE_WASH: Record<keyof typeof TONES, string> = {
+  blue: "from-blue-50/90", green: "from-emerald-50/90", amber: "from-amber-50/90", red: "from-rose-50/90",
+  violet: "from-violet-50/90", slate: "from-slate-100/80", cyan: "from-cyan-50/90", orange: "from-orange-50/90",
+};
+const TONE_GLOW: Record<keyof typeof TONES, string> = {
+  blue: "bg-blue-400", green: "bg-emerald-400", amber: "bg-amber-400", red: "bg-rose-400",
+  violet: "bg-violet-400", slate: "bg-slate-300", cyan: "bg-cyan-400", orange: "bg-orange-400",
 };
 export type Tone = keyof typeof TONES;
 export function Kpi({ label, value, sub, icon, tone = "blue", href, alert }: { label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode; tone?: Tone; href?: string; alert?: boolean }) {
   const body = (
-    <div className={cx("flex h-full items-start gap-3 rounded-xl border bg-white p-4 shadow-sm transition", alert ? "border-red-200" : "border-slate-200", href && "hover:border-blue-300 hover:shadow")}>
-      {icon && <div className={cx("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", TONES[tone])}>{icon}</div>}
-      <div className="min-w-0">
-        <div className="text-xs font-medium text-slate-500">{label}</div>
-        <div className="mt-0.5 truncate text-xl font-semibold text-slate-900">{value}</div>
+    <div className={cx("surface relative flex h-full items-start gap-3 overflow-hidden rounded-2xl bg-gradient-to-br to-white/70 p-4", TONE_WASH[tone], alert && "!border-rose-200", href && "lift")}>
+      <span aria-hidden className={cx("pointer-events-none absolute -right-6 -top-8 h-24 w-24 rounded-full opacity-15 blur-2xl", TONE_GLOW[tone])} />
+      {icon && <div className={cx("relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl [&_svg]:h-[19px] [&_svg]:w-[19px] [&_svg]:stroke-[1.75]", TONES[tone])}>{icon}</div>}
+      <div className="relative min-w-0">
+        <div className="text-xs font-semibold text-slate-500">{label}</div>
+        <div className="mt-0.5 truncate text-xl font-extrabold text-ink">{value}</div>
         {sub && <div className="mt-0.5 text-xs text-slate-500">{sub}</div>}
       </div>
     </div>
@@ -131,7 +145,7 @@ const STATUS_TONE: Record<string, string> = {
 export function Badge({ children, tone, dot = true }: { children: ReactNode; tone?: string; dot?: boolean }) {
   const t = tone || STATUS_TONE[String(children)] || "slate";
   return (
-    <span className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", BADGE[t])}>
+    <span className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", BADGE[t])}>
       {dot && <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />}
       {children}
     </span>
@@ -150,13 +164,13 @@ export function Avatar({ name, size = 32, src }: { name: string; size?: number; 
 export function Progress({ value, tone }: { value: number; tone?: "auto" | "blue" }) {
   const v = Math.max(0, Math.min(100, value));
   const color = tone === "blue" ? "bg-primary" : v >= 90 ? "bg-emerald-500" : v >= 60 ? "bg-blue-500" : v >= 35 ? "bg-amber-500" : "bg-red-500";
-  return <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div className={cx("h-full rounded-full", color)} style={{ width: `${v}%` }} /></div>;
+  return <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70"><div className={cx("h-full rounded-full transition-[width] duration-700 ease-out", color)} style={{ width: `${v}%` }} /></div>;
 }
 
 export function Empty({ title = "No records found", hint, icon, action }: { title?: string; hint?: ReactNode; icon?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">{icon || <Inbox size={22} />}</div>
+      <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-100 to-indigo-50 text-indigo-300 ring-1 ring-white">{icon || <Inbox size={24} />}</div>
       <div className="text-sm font-medium text-slate-700">{title}</div>
       {hint && <div className="mt-1 max-w-sm text-xs text-slate-500">{hint}</div>}
       {action && <div className="mt-4">{action}</div>}
@@ -191,13 +205,13 @@ export function Alert({ tone = "info", title, children }: { tone?: "info" | "war
 /* ---------------- Tabs ---------------- */
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key: T; label: ReactNode; count?: number }[]; value: T; onChange: (k: T) => void }) {
   return (
-    <div className="thin-scroll -mx-1 mb-4 flex gap-1 overflow-x-auto border-b border-slate-200 px-1">
+    <div className="thin-scroll mb-4 flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl border border-white/70 bg-white/55 p-1 shadow-[0_1px_2px_rgb(29_39_66/0.05)] backdrop-blur">
       {tabs.map((t) => (
         <button key={t.key} type="button" onClick={() => onChange(t.key)}
-          className={cx("-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition",
-            value === t.key ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-800")}>
+          className={cx("flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition",
+            value === t.key ? "bg-white text-primary shadow-[0_2px_8px_-2px_rgb(54_87_232/0.25)]" : "text-slate-500 hover:bg-white/60 hover:text-slate-800")}>
           {t.label}
-          {t.count !== undefined && <span className={cx("rounded-full px-1.5 text-xs", value === t.key ? "bg-blue-100" : "bg-slate-100")}>{t.count}</span>}
+          {t.count !== undefined && <span className={cx("rounded-full px-1.5 text-xs", value === t.key ? "bg-primary/10" : "bg-slate-900/5")}>{t.count}</span>}
         </button>
       ))}
     </div>
@@ -207,10 +221,10 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { key:
 /* Segmented control (e.g. date presets) */
 export function Segmented<T extends string>({ options, value, onChange }: { options: { key: T; label: string }[]; value: T; onChange: (k: T) => void }) {
   return (
-    <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm">
+    <div className="inline-flex rounded-xl border border-slate-200/80 bg-white/70 p-0.5 shadow-[0_1px_2px_rgb(29_39_66/0.05)] backdrop-blur">
       {options.map((o) => (
         <button key={o.key} type="button" onClick={() => onChange(o.key)}
-          className={cx("rounded-md px-3 py-1.5 text-xs font-medium transition", value === o.key ? "bg-primary text-white" : "text-slate-600 hover:bg-slate-100")}>
+          className={cx("rounded-[9px] px-3 py-1.5 text-xs font-semibold transition", value === o.key ? "bg-gradient-to-b from-[#4a6af0] to-primary text-white shadow-[0_4px_10px_-4px_rgb(54_87_232/0.7)]" : "text-slate-600 hover:bg-slate-900/5")}>
           {o.label}
         </button>
       ))}
@@ -232,7 +246,7 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
   return (
     <label className={cx("inline-flex items-center gap-2.5 text-sm", disabled ? "opacity-60" : "cursor-pointer")}>
       <button type="button" role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)}
-        className={cx("relative h-5 w-9 shrink-0 rounded-full transition", checked ? "bg-primary" : "bg-slate-300")}>
+        className={cx("relative h-5 w-9 shrink-0 rounded-full transition", checked ? "bg-gradient-to-r from-[#4a6af0] to-primary shadow-[0_2px_8px_-2px_rgb(54_87_232/0.6)]" : "bg-slate-300")}>
         <span className={cx("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition", checked ? "left-[18px]" : "left-0.5")} />
       </button>
       {label && <span className="text-slate-700">{label}</span>}
@@ -296,14 +310,14 @@ export function Modal({ open, onClose, title, children, footer, size = "md", dir
   if (!open) return null;
   const w = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl" }[size];
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && !dirty && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" className={cx("flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl", w)}>
+    <div className="anim-fade no-print fixed inset-0 z-50 flex items-end justify-center bg-[#141a3a]/35 p-0 backdrop-blur-[6px] sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && !dirty && onClose()}>
+      <div ref={ref} role="dialog" aria-modal="true" className={cx("anim-pop flex max-h-[92vh] w-full flex-col rounded-t-3xl bg-white shadow-[var(--shadow-pop)] ring-1 ring-slate-900/5 sm:rounded-3xl", w)}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+          <h2 className="text-base font-bold text-ink">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={18} /></button>
         </div>
         <div className="thin-scroll overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3">{footer}</div>}
+        {footer && <div className="flex flex-wrap justify-end gap-2 rounded-b-3xl border-t border-slate-100 bg-slate-50/70 px-5 py-3">{footer}</div>}
       </div>
     </div>
   );
@@ -365,7 +379,7 @@ export function Toaster() {
   return (
     <div className="no-print fixed right-4 top-4 z-[60] flex w-[min(92vw,380px)] flex-col gap-2" aria-live="polite">
       {list.map((t) => (
-        <div key={t.id} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-lg">
+        <div key={t.id} className="surface-pop anim-toast flex items-start gap-3 rounded-2xl px-4 py-3 text-sm">
           <span className="mt-0.5">{icon[t.tone]}</span>
           <div className="flex-1 text-slate-700">{t.msg}</div>
           <button type="button" aria-label="Dismiss" onClick={() => drop(t.id)} className="text-slate-400 hover:text-slate-700"><X size={16} /></button>

@@ -246,9 +246,9 @@ function FieldCollection() {
     <>
       {header}
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-3"><div className="text-xs text-slate-500">My collection today</div><div className="text-lg font-semibold text-emerald-700">{money(sum(myToday, (p) => p.amount))}</div><div className="text-xs text-slate-500">{myToday.length} receipts</div></div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3"><div className="text-xs text-slate-500">Today&apos;s collection (all my areas)</div><div className="text-lg font-semibold">{sum(areaCards, (c) => c.pending)} pending</div><div className="text-xs text-slate-500">of {sum(areaCards, (c) => c.dueCount)} customers</div></div>
-        <div className="col-span-2 rounded-xl border border-slate-200 bg-white p-3 sm:col-span-1"><div className="text-xs text-slate-500">Overdue accounts</div><div className="text-lg font-semibold text-red-600">{sum(areaCards, (c) => c.overdue)}</div><div className="text-xs text-slate-500">in my areas</div></div>
+        <div className="surface rounded-2xl p-3"><div className="text-xs text-slate-500">My collection today</div><div className="text-lg font-semibold text-emerald-700">{money(sum(myToday, (p) => p.amount))}</div><div className="text-xs text-slate-500">{myToday.length} receipts</div></div>
+        <div className="surface rounded-2xl p-3"><div className="text-xs text-slate-500">Today&apos;s collection (all my areas)</div><div className="text-lg font-semibold">{sum(areaCards, (c) => c.pending)} pending</div><div className="text-xs text-slate-500">of {sum(areaCards, (c) => c.dueCount)} customers</div></div>
+        <div className="col-span-2 surface rounded-2xl p-3 sm:col-span-1"><div className="text-xs text-slate-500">Overdue accounts</div><div className="text-lg font-semibold text-red-600">{sum(areaCards, (c) => c.overdue)}</div><div className="text-xs text-slate-500">in my areas</div></div>
       </div>
 
       <Card title={area ? `Customers · ${area.name}` : "Customers · all my areas"} subtitle={`${area ? db.customers.filter((c) => c.areaId === area.id).length : db.customers.filter((c) => myAreas.some((x) => x.id === c.areaId)).length} customers · tap a customer to collect`} bodyClass="pt-2">
