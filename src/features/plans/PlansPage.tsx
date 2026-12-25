@@ -40,7 +40,7 @@ export function PlansPage() {
   };
   const actions = (p: EmiPlan, size: "table" | "card") => (
     <div className="flex justify-end gap-1">
-      {editable && <Button size="sm" variant={size === "card" ? "outline" : "ghost"} icon={<Pencil size={14} />} href={`/plans/${p.id}/edit`}>{size === "card" ? "Edit plan" : "Edit"}</Button>}
+      {editable && <Button size="sm" variant={size === "card" ? "outline" : "ghost"} icon={<Pencil size={14} />} href={`/plans/edit?id=${encodeURIComponent(p.id)}`}>{size === "card" ? "Edit plan" : "Edit"}</Button>}
       {can("plans", "create") && <IconButton title={`Duplicate ${p.name}`} tone="primary" href={`/plans/new?copy=${p.id}`}><Copy size={15} /></IconButton>}
       {deletable && <IconButton tone="danger" title={usage[p.id]?.total ? "Used by EMI accounts – make it inactive instead" : `Delete ${p.name}`} onClick={() => remove(p)}><Trash2 size={15} /></IconButton>}
     </div>

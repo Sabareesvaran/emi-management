@@ -126,8 +126,8 @@ function moveArea(db: DB, uid: string, area: Area, toId: string, effectiveDate: 
   const to = byId(db.agents, toId)!;
   db.assignments.push({ id: nextId(db, "assignment", "AS"), areaId: area.id, fromAgentId: area.agentId, toAgentId: toId, effectiveDate, changedBy: uid, changedAt: nowISO(), reason });
   area.agentId = toId;
-  log(db, uid, { action: "Transferred area to another agent", category: "Assignment", record: area.name, link: `/areas/${area.id}`, prev: from?.name, next: to.name });
-  notify(db, { type: "Assignment Updated", channel: "In-app", recipient: to.name, recipientUserId: to.userId, message: `${area.name} has been assigned to you (effective ${effectiveDate}).`, status: "Unread", link: `/areas/${area.id}` });
+  log(db, uid, { action: "Transferred area to another agent", category: "Assignment", record: area.name, link: `/areas/view?id=${encodeURIComponent(area.id)}`, prev: from?.name, next: to.name });
+  notify(db, { type: "Assignment Updated", channel: "In-app", recipient: to.name, recipientUserId: to.userId, message: `${area.name} has been assigned to you (effective ${effectiveDate}).`, status: "Unread", link: `/areas/view?id=${encodeURIComponent(area.id)}` });
   if (from) notify(db, { type: "Assignment Updated", channel: "In-app", recipient: from.name, recipientUserId: from.userId, message: `${area.name} has been reassigned to ${to.name} (effective ${effectiveDate}). Your past collections are retained.`, status: "Unread", link: "/dashboard" });
 }
 /** In-app notification to the agent of an area. */
@@ -278,18 +278,18 @@ export const useStore = create<Store>()(
               const prevArea = byId(db.areas, cur.areaId)!;
               const prevStatus = cur.status;
               Object.assign(cur, c);
-              if (c.status && c.status !== prevStatus) log(db, uid, { action: c.status === "Active" ? "Activated customer" : "Deactivated customer", category: "Customer", record: `${id} · ${cur.name}`, prev: prevStatus, next: c.status, link: `/customers/${id}` });
-              if (prevArea.id !== c.areaId) log(db, uid, { action: "Changed customer area", category: "Customer", record: `${id} · ${cur.name}`, link: `/customers/${id}`, prev: prevArea.name, next: area.name });
-              else log(db, uid, { action: "Updated customer details", category: "Customer", record: `${id} · ${cur.name}`, link: `/customers/${id}` });
+              if (c.status && c.status !== prevStatus) log(db, uid, { action: c.status === "Active" ? "Activated customer" : "Deactivated customer", category: "Customer", record: `${id} · ${cur.name}`, prev: prevStatus, next: c.status, link: `/customers/view?id=${encodeURIComponent(id)}` });
+              if (prevArea.id !== c.areaId) log(db, uid, { action: "Changed customer area", category: "Customer", record: `${id} · ${cur.name}`, link: `/customers/view?id=${encodeURIComponent(id)}`, prev: prevArea.name, next: area.name });
+              else log(db, uid, { action: "Updated customer details", category: "Customer", record: `${id} · ${cur.name}`, link: `/customers/view?id=${encodeURIComponent(id)}` });
               return id;
             }
             const nid = nextId(db, "customer", "C");
             db.customers.push({ altMobile: "", email: "", aadhaar: "", pan: "", landmark: "", pincode: "", status: "Active", ...c, id: nid, createdAt: nowISO(), createdBy: uid } as Customer);
-            log(db, uid, { action: "Registered new customer", category: "Customer", record: `${nid} · ${c.name}`, link: `/customers/${nid}`, next: area.name });
+            log(db, uid, { action: "Registered new customer", category: "Customer", record: `${nid} · ${c.name}`, link: `/customers/view?id=${encodeURIComponent(nid)}`, next: area.name });
             // every active administrator is told (not only the first one)
             db.users.filter((u) => u.role === "Admin" && u.status === "Active" && !u.deletedAt && u.id !== uid).forEach((u) =>
-              notify(db, { type: "New Customer", channel: "In-app", recipient: u.name, recipientUserId: u.id, message: `${c.name} registered in ${area.name}.`, status: "Unread", link: `/customers/${nid}` }));
-            notifyAreaAgent(db, area, `New customer ${c.name} added to your area ${area.name}.`, "New Customer", `/customers/${nid}`);
+              notify(db, { type: "New Customer", channel: "In-app", recipient: u.name, recipientUserId: u.id, message: `${c.name} registered in ${area.name}.`, status: "Unread", link: `/customers/view?id=${encodeURIComponent(nid)}` }));
+            notifyAreaAgent(db, area, `New customer ${c.name} added to your area ${area.name}.`, "New Customer", `/customers/view?id=${encodeURIComponent(nid)}`);
             return nid;
           });
         },
@@ -298,7 +298,7 @@ export const useStore = create<Store>()(
             const c = byId(db.customers, id);
             if (!c) return { error: "Customer not found." };
             if (status === "Inactive" && c.status !== "Inactive") { const err = customerDeactivateError(db, id); if (err) return { error: err }; }
-            log(db, uid, { action: status === "Active" ? "Activated customer" : "Deactivated customer", category: "Customer", record: `${id} · ${c.name}`, prev: c.status, next: status, link: `/customers/${id}` });
+            log(db, uid, { action: status === "Active" ? "Activated customer" : "Deactivated customer", category: "Customer", record: `${id} · ${c.name}`, prev: c.status, next: status, link: `/customers/view?id=${encodeURIComponent(id)}` });
             c.status = status;
             return id;
           });
@@ -350,18 +350,18 @@ export const useStore = create<Store>()(
                 moveArea(db, uid, cur, a.agentId, today(), "Changed from area form");
               }
               Object.assign(cur, a);
-              log(db, uid, { action: "Updated area", category: "Area", record: `${a.code} · ${a.name}`, link: `/areas/${id}` });
+              log(db, uid, { action: "Updated area", category: "Area", record: `${a.code} · ${a.name}`, link: `/areas/view?id=${encodeURIComponent(id)}` });
               return id;
             }
             const err = agentError(db, a.agentId);
             if (err) return { error: err };
             const nid = nextId(db, "area", "AR");
             db.areas.push({ ...a, id: nid, createdAt: nowISO() });
-            log(db, uid, { action: "Created area", category: "Area", record: `${a.code} · ${a.name}`, link: `/areas/${nid}` });
+            log(db, uid, { action: "Created area", category: "Area", record: `${a.code} · ${a.name}`, link: `/areas/view?id=${encodeURIComponent(nid)}` });
             db.assignments.push({ id: nextId(db, "assignment", "AS"), areaId: nid, fromAgentId: null, toAgentId: a.agentId, effectiveDate: today(), changedBy: uid, changedAt: nowISO(), reason: "Assigned at area creation" });
             const ag = byId(db.agents, a.agentId)!;
-            log(db, uid, { action: "Assigned agent to area", category: "Assignment", record: a.name, link: `/areas/${nid}`, next: ag.name });
-            notify(db, { type: "Assignment Updated", channel: "In-app", recipient: ag.name, recipientUserId: ag.userId, message: `New area ${a.name} has been assigned to you.`, status: "Unread", link: `/areas/${nid}` });
+            log(db, uid, { action: "Assigned agent to area", category: "Assignment", record: a.name, link: `/areas/view?id=${encodeURIComponent(nid)}`, next: ag.name });
+            notify(db, { type: "Assignment Updated", channel: "In-app", recipient: ag.name, recipientUserId: ag.userId, message: `New area ${a.name} has been assigned to you.`, status: "Unread", link: `/areas/view?id=${encodeURIComponent(nid)}` });
             return nid;
           });
         },
@@ -384,7 +384,7 @@ export const useStore = create<Store>()(
               const n = db.customers.filter((c) => c.areaId === id).length;
               if (n) return { error: `Cannot deactivate: ${n} customer(s) still belong to this area. Move them to another area first.` };
             }
-            log(db, uid, { action: status === "Active" ? "Activated area" : "Deactivated area", category: "Area", record: `${a.code} · ${a.name}`, link: `/areas/${id}`, prev: a.status, next: status });
+            log(db, uid, { action: status === "Active" ? "Activated area" : "Deactivated area", category: "Area", record: `${a.code} · ${a.name}`, link: `/areas/view?id=${encodeURIComponent(id)}`, prev: a.status, next: status });
             a.status = status;
             return id;
           });
@@ -477,8 +477,8 @@ export const useStore = create<Store>()(
             });
             prod.stock -= 1;
             const area = byId(db.areas, cust.areaId)!;
-            log(db, uid, { action: "Created EMI account", category: "EMI", record: `${nid} · ${cust.name}`, link: `/accounts/${nid}`, next: `${prod.code} · ${money(emi.total)} · ${emi.n} × ${money(emi.inst)}` });
-            notifyAreaAgent(db, area, `New EMI account ${nid} for ${cust.name} (${area.name}).`, "New EMI Account", `/accounts/${nid}`);
+            log(db, uid, { action: "Created EMI account", category: "EMI", record: `${nid} · ${cust.name}`, link: `/accounts/view?id=${encodeURIComponent(nid)}`, next: `${prod.code} · ${money(emi.total)} · ${emi.n} × ${money(emi.inst)}` });
+            notifyAreaAgent(db, area, `New EMI account ${nid} for ${cust.name} (${area.name}).`, "New EMI Account", `/accounts/view?id=${encodeURIComponent(nid)}`);
             return nid;
           });
         },
@@ -493,7 +493,7 @@ export const useStore = create<Store>()(
             if (!view || view.outstanding <= 0) return { error: "This EMI is already fully paid." };
             a.status = "Cancelled"; a.cancelReason = reason.trim();
             a.closure = { type: "Cancelled", at: nowISO(), by: uid, reason: reason.trim(), discount: 0, writtenOff: view.outstanding };
-            log(db, uid, { action: "Cancelled EMI account", category: "EMI", record: id, link: `/accounts/${id}`, prev: `Outstanding ${money(view.outstanding)}`, next: `Cancelled – ${reason.trim()}` });
+            log(db, uid, { action: "Cancelled EMI account", category: "EMI", record: id, link: `/accounts/view?id=${encodeURIComponent(id)}`, prev: `Outstanding ${money(view.outstanding)}`, next: `Cancelled – ${reason.trim()}` });
             return id;
           });
         },
@@ -517,7 +517,7 @@ export const useStore = create<Store>()(
           mutate((db, uid) => {
             const a = byId(db.accounts, i.accountId)!;
             a.closure = { type: "Preclosed", at: r.id.at, by: uid, reason: i.discountReason.trim(), discount, paymentId: r.id.id };
-            log(db, uid, { action: "Pre-closed EMI account", category: "EMI", record: a.id, link: `/accounts/${a.id}`, prev: `Outstanding ${money(view.outstanding)}`, next: `Settled ${money(settle)}${discount ? ` · discount ${money(discount)}` : ""}` });
+            log(db, uid, { action: "Pre-closed EMI account", category: "EMI", record: a.id, link: `/accounts/view?id=${encodeURIComponent(a.id)}`, prev: `Outstanding ${money(view.outstanding)}`, next: `Settled ${money(settle)}${discount ? ` · discount ${money(discount)}` : ""}` });
             return a.id;
           });
           return r;
@@ -547,7 +547,7 @@ export const useStore = create<Store>()(
               mode: user.role === "Agent" ? "Field" : "Office", areaId: view.customer.areaId, at, status: "Completed",
             };
             db.payments.push(p);
-            log(db, uid, { action: `Collected payment (${p.mode})`, category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/receipts/${p.id}`, prev: `Outstanding ${money(view.outstanding)}`, next: `${money(p.amount)} · ${p.method} · Balance ${money(view.outstanding - p.amount)}` });
+            log(db, uid, { action: `Collected payment (${p.mode})`, category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/receipts/view?id=${encodeURIComponent(p.id)}`, prev: `Outstanding ${money(view.outstanding)}`, next: `${money(p.amount)} · ${p.method} · Balance ${money(view.outstanding - p.amount)}` });
             return p;
           });
           if (r.ok) set({ usedTokens: [...get().usedTokens.slice(-200), i.token] });
@@ -564,7 +564,7 @@ export const useStore = create<Store>()(
             // reversing the settlement payment re-opens a pre-closed EMI
             const acc = byId(db.accounts, p.accountId);
             if (acc?.closure?.paymentId === id) delete acc.closure;
-            log(db, uid, { action: "Reversed payment", category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/receipts/${p.id}`, prev: `Completed · ${money(p.amount)}`, next: `Reversed – ${reason}` });
+            log(db, uid, { action: "Reversed payment", category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/receipts/view?id=${encodeURIComponent(p.id)}`, prev: `Completed · ${money(p.amount)}`, next: `Reversed – ${reason}` });
             return id;
           });
         },
@@ -745,7 +745,7 @@ export const useStore = create<Store>()(
         },
         noteReminder(accountId, channel, recipient) {
           mutate((db, uid) => {
-            log(db, uid, { action: "Sent payment reminder from phone", category: "Payment", record: `${accountId} · ${recipient}`, next: channel, link: `/accounts/${accountId}` });
+            log(db, uid, { action: "Sent payment reminder from phone", category: "Payment", record: `${accountId} · ${recipient}`, next: channel, link: `/accounts/view?id=${encodeURIComponent(accountId)}` });
             return accountId;
           });
         },

@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import { AgentDetail } from "@/features/agents/AgentDetail";
 
 export default function Page() {
-  return <AgentDetail />;
+  return <Suspense><AgentDetail /></Suspense>;
 }

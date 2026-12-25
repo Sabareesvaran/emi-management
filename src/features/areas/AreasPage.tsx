@@ -71,8 +71,8 @@ export function AreasPage() {
       key: "_a", label: "Actions", stickyRight: true, align: "right", render: (s) => (
         <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
           {isAgent && <Button size="sm" variant="outline" href={`/collection?area=${s.area.id}`}>Collect</Button>}
-          <IconButton title="View area" href={`/areas/${s.area.id}`}><Eye size={16} /></IconButton>
-          {can("areas", "edit") && <IconButton title="Edit area" tone="primary" href={`/areas/${s.area.id}/edit`}><Pencil size={16} /></IconButton>}
+          <IconButton title="View area" href={`/areas/view?id=${encodeURIComponent(s.area.id)}`}><Eye size={16} /></IconButton>
+          {can("areas", "edit") && <IconButton title="Edit area" tone="primary" href={`/areas/edit?id=${encodeURIComponent(s.area.id)}`}><Pencil size={16} /></IconButton>}
           {can("areas", "edit") && <IconButton title={s.area.status === "Active" ? "Deactivate" : "Activate"} tone={s.area.status === "Active" ? "danger" : "primary"} onClick={() => toggle(s.area)}><Power size={16} /></IconButton>}
           {can("areas", "delete") && <IconButton title={s.customers ? "Has customers – cannot be deleted" : "Delete area"} tone="danger"
             onClick={() => del({ noun: "area", name: s.area.name, block: areaDeleteError(db, s.area.id), run: () => deleteArea(s.area.id) })}><Trash2 size={16} /></IconButton>}
@@ -116,7 +116,7 @@ export function AreasPage() {
           )}
           <select className="input !w-auto" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="">All statuses</option><option>Active</option><option>Inactive</option></select>
         </div>
-        <DataTable columns={cols} rows={rows} rowKey={(s) => s.area.id} onRowClick={(s) => router.push(`/areas/${s.area.id}`)}
+        <DataTable columns={cols} rows={rows} rowKey={(s) => s.area.id} onRowClick={(s) => router.push(`/areas/view?id=${encodeURIComponent(s.area.id)}`)}
           footer={<tr className="text-sm"><td className="px-4 py-3" colSpan={isAgent ? 2 : 4}>Total ({rows.length} areas)</td>
             <td className="px-4 py-3 text-right">{sum(rows, (s) => s.customers)}</td><td className="px-4 py-3 text-right">{sum(rows, (s) => s.activeAccounts)}</td>
             <td className="px-4 py-3 text-right text-red-600">{sum(rows, (s) => s.overdueAccounts)}</td>

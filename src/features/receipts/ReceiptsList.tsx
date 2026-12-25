@@ -34,10 +34,10 @@ export function ReceiptsList() {
   const collectors = db.users.filter((u) => base.some((p) => p.collectorId === u.id));
 
   const cols: Column<PaymentView>[] = [
-    { key: "receiptNo", label: "Receipt no.", render: (p) => <LinkText href={`/receipts/${p.id}`}>{p.receiptNo}</LinkText> },
+    { key: "receiptNo", label: "Receipt no.", render: (p) => <LinkText href={`/receipts/view?id=${encodeURIComponent(p.id)}`}>{p.receiptNo}</LinkText> },
     { key: "at", label: "Date & time", render: (p) => fmtDT(p.at) },
     { key: "customer", label: "Customer", sort: (p) => p.customer.name, render: (p) => <><div className="font-medium text-slate-800">{p.customer.name}</div><div className="text-xs text-slate-500">{p.customer.mobile}</div></> },
-    { key: "accountId", label: "EMI account", render: (p) => <LinkText href={`/accounts/${p.accountId}`}>{p.accountId}</LinkText> },
+    { key: "accountId", label: "EMI account", render: (p) => <LinkText href={`/accounts/view?id=${encodeURIComponent(p.accountId)}`}>{p.accountId}</LinkText> },
     { key: "area", label: "Area", sort: (p) => p.area.code, render: (p) => <span title={p.area.name}>{p.area.code}</span> },
     { key: "amount", label: "Amount", align: "right", render: (p) => (p.status === "Reversed" ? <s className="text-red-500">{money(p.amount)}</s> : <b>{money(p.amount)}</b>) },
     { key: "method", label: "Method", render: (p) => <>{p.method}{p.reference && <div className="text-xs text-slate-500">{p.reference}</div>}</> },
@@ -97,7 +97,7 @@ export function ReceiptsList() {
             <option value="">All statuses</option><option>Completed</option><option>Reversed</option>
           </select>
         </div>
-        <DataTable columns={cols} rows={rows} rowKey={(p) => p.id} onRowClick={(p) => router.push(`/receipts/${p.id}`)} pageSize={15}
+        <DataTable columns={cols} rows={rows} rowKey={(p) => p.id} onRowClick={(p) => router.push(`/receipts/view?id=${encodeURIComponent(p.id)}`)} pageSize={15}
           footer={<tr><td className="px-4 py-3" colSpan={5}>Total ({good.length} completed receipts)</td><td className="px-4 py-3 text-right">{money(sum(good, (p) => p.amount))}</td><td colSpan={4} /></tr>} />
       </Card>
     </>

@@ -53,7 +53,7 @@ export function AccountDetail({ id }: { id: string }) {
     { key: "status", label: "Status", stickyRight: true, render: (r) => <span className="flex items-center gap-2"><Badge>{r.status}</Badge>{r.daysOverdue > 0 && <span className="text-xs text-red-600">{r.daysOverdue}d</span>}</span> },
   ];
   const payCols: Column<Payment>[] = [
-    { key: "receiptNo", label: "Receipt", render: (p) => <LinkText href={`/receipts/${p.id}`}>{p.receiptNo}</LinkText> },
+    { key: "receiptNo", label: "Receipt", render: (p) => <LinkText href={`/receipts/view?id=${encodeURIComponent(p.id)}`}>{p.receiptNo}</LinkText> },
     { key: "at", label: "Date & time", render: (p) => fmtDT(p.at) },
     { key: "amount", label: "Amount", align: "right", render: (p) => (p.status === "Reversed" ? <s className="text-red-500">{money(p.amount)}</s> : <b>{money(p.amount)}</b>) },
     { key: "method", label: "Method", render: (p) => <>{p.method}{p.reference && <div className="text-xs text-slate-500">{p.reference}</div>}</> },
@@ -81,7 +81,7 @@ export function AccountDetail({ id }: { id: string }) {
         actions={<>
           <Button variant="secondary" icon={<Printer size={16} />} onClick={() => window.print()}>Print statement</Button>
           {canClose && <Button variant="secondary" icon={<XCircle size={16} className="text-red-600" />} onClick={() => setClosing(true)}>Close EMI</Button>}
-          {canCollect && <Button icon={<Wallet size={16} />} href={`/collection?account=${a.id}&back=${encodeURIComponent(`/accounts/${a.id}`)}`}>Collect payment</Button>}
+          {canCollect && <Button icon={<Wallet size={16} />} href={`/collection?account=${a.id}&back=${encodeURIComponent(`/accounts/view?id=${encodeURIComponent(a.id)}`)}`}>Collect payment</Button>}
         </>}
       />
 
@@ -94,7 +94,7 @@ export function AccountDetail({ id }: { id: string }) {
       {cl?.type === "Preclosed" && a.outstanding <= 0 && (
         <div className="mb-4"><Alert tone="success" title={`Pre-closed on ${fmtDate(cl.at)}`}>
           Settled in full{a.discount > 0 ? <> with a discount of {money(a.discount)} ({cl.reason})</> : null}. Closed by {userName(db, cl.by)}.
-          {cl.paymentId && <> Settlement receipt: <LinkText href={`/receipts/${cl.paymentId}`}>{byIdReceipt(db, cl.paymentId)}</LinkText>.</>}
+          {cl.paymentId && <> Settlement receipt: <LinkText href={`/receipts/view?id=${encodeURIComponent(cl.paymentId)}`}>{byIdReceipt(db, cl.paymentId)}</LinkText>.</>}
         </Alert></div>
       )}
       {a.overdueRows.length > 0 && (
@@ -127,7 +127,7 @@ export function AccountDetail({ id }: { id: string }) {
             </div>
           </Card>
           <Card title="Assigned area & collection agent">
-            <InfoRow label="Area"><Link href={`/areas/${a.area.id}`} className="hover:text-primary">{a.area.name}</Link></InfoRow>
+            <InfoRow label="Area"><Link href={`/areas/view?id=${encodeURIComponent(a.area.id)}`} className="hover:text-primary">{a.area.name}</Link></InfoRow>
             <InfoRow label="Collection agent"><AgentCell agent={a.agent} /></InfoRow>
             {a.agent && <InfoRow label="Agent mobile">{phone(a.agent.mobile)}</InfoRow>}
             <p className="mt-3 text-xs text-slate-500">The account follows the customer&apos;s area. If the area is reassigned, the new agent handles future collections; past receipts keep the original collector.</p>
@@ -135,7 +135,7 @@ export function AccountDetail({ id }: { id: string }) {
         </div>
 
         <div className="mt-5 grid gap-5 lg:grid-cols-3">
-          <Card title="Customer information" actions={<LinkText href={`/customers/${a.customer.id}`}>Profile</LinkText>}>
+          <Card title="Customer information" actions={<LinkText href={`/customers/view?id=${encodeURIComponent(a.customer.id)}`}>Profile</LinkText>}>
             <DetailGrid items={[["Name", a.customer.name], ["Customer ID", a.customer.id], ["Mobile", phone(a.customer.mobile)], ["Alternate", a.customer.altMobile ? phone(a.customer.altMobile) : "—"], ["Address", a.customer.address], ["Landmark", a.customer.landmark]]} />
           </Card>
           <Card title="Product information">

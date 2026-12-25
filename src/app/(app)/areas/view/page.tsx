@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import { AreaDetail } from "@/features/areas/AreaDetail";
 
 export default function Page() {
-  return <AreaDetail />;
+  return <Suspense><AreaDetail /></Suspense>;
 }

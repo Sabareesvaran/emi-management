@@ -64,7 +64,7 @@ export function CustomerCell({ id, name, sub, photo, link = true }: { id: string
     </>
   );
   if (!link) return <span className="flex items-center gap-2.5">{body}</span>;
-  return <Link href={`/customers/${id}`} className="flex items-center gap-2.5 hover:text-primary" onClick={(e) => e.stopPropagation()}>{body}</Link>;
+  return <Link href={`/customers/view?id=${encodeURIComponent(id)}`} className="flex items-center gap-2.5 hover:text-primary" onClick={(e) => e.stopPropagation()}>{body}</Link>;
 }
 
 export function AgentCell({ agent }: { agent: Agent | null | undefined }) {

@@ -1,7 +1,7 @@
 "use client";
 /* One role: its users and its page access (tick the actions per page; changes apply at once). */
 import { Fragment, useState } from "react";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Lock, Pencil } from "lucide-react";
 import { useCan, useDB, useStore } from "@/lib/store";
 import { MODULES, NAV_GROUPS } from "@/lib/permissions";
@@ -13,7 +13,7 @@ import { KIND_HELP, RoleForm } from "./RoleForm";
 const ACTION_LABEL: Record<PermAction, string> = { view: "View", create: "Create", edit: "Edit", delete: "Delete" };
 
 export function RoleDetail() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get("id") || "";
   const db = useDB();
   const can = useCan();
   const { togglePerm, setModulePerms } = useStore.getState();

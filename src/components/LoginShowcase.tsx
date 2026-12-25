@@ -23,6 +23,7 @@ const SCENES: Scene[] = [
     points: ["Live dashboards", "Excel and print", "Roles and permissions"] },
 ];
 const SLIDE_MS = 7000;
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export function LoginScenes() {
   const [i, setI] = useState(0);
@@ -38,7 +39,7 @@ export function LoginScenes() {
         {SCENES.map((sc, k) => (
           <div key={k} className={cx("absolute inset-0 transition-opacity duration-[1400ms] ease-out", k === i ? "opacity-100" : "opacity-0")}>
             <div className={cx("absolute inset-0 bg-cover", (k === i || k === prev) && "scene-zoom")}
-              style={{ backgroundImage: `url(${sc.img})`, backgroundPosition: sc.pos || "center" }} />
+              style={{ backgroundImage: `url(${BASE}${sc.img})`, backgroundPosition: sc.pos || "center" }} />
           </div>
         ))}
         {/* shade so the text and the card stay readable on any photo */}

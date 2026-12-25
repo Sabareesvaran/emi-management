@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import {
   AlertTriangle, CalendarClock, FilePlus2, FileText, Gauge, IndianRupee, MapPin, TrendingUp, UserCheck, Users, Wallet,
 } from "lucide-react";
-import { useViewState } from "@/lib/nav";
+import { fixLink, useViewState } from "@/lib/nav";
 import { useDB } from "@/lib/store";
 import { AGE_BUCKETS, accountViews, ageBucket, agentStats, areaStats, collectedIn, customerViews, expectedIn, overdueAccounts, paymentViews, paymentsIn, userName } from "@/lib/selectors";
 import { addDays, eachDay, fmtDate, fmtDT, fmtShort, match, money, moneyShort, num, pct, sum, today } from "@/lib/utils";
@@ -125,7 +125,7 @@ export function AdminDashboard() {
               <tbody>
                 {d.agentRows.map((r) => (
                   <tr key={r.agent.id} className="border-b border-slate-50 last:border-0">
-                    <td className="px-4 py-3"><Link href={`/agents/${r.agent.id}`} className="hover:text-primary"><AgentCell agent={r.agent} /></Link></td>
+                    <td className="px-4 py-3"><Link href={`/agents/view?id=${encodeURIComponent(r.agent.id)}`} className="hover:text-primary"><AgentCell agent={r.agent} /></Link></td>
                     <td className="px-4 py-3 text-xs text-slate-600">{r.areas.map((a) => a.code).join(", ") || <Badge tone="slate">No areas</Badge>}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{money(r.target)}</td>
                     <td className="px-4 py-3 text-right font-medium tabular-nums">{money(r.collected)}</td>
@@ -155,7 +155,7 @@ export function AdminDashboard() {
           <ul className="mt-4 divide-y divide-slate-100">
             {[...d.overdue].sort((a, b) => b.daysOverdue - a.daysOverdue).slice(0, 4).map((a) => (
               <li key={a.id} className="flex items-center justify-between py-2 text-sm">
-                <Link href={`/accounts/${a.id}`} className="hover:text-primary"><div className="font-medium">{a.customer.name}</div><div className="text-xs text-slate-500">{a.area.code} · {a.agent?.name}</div></Link>
+                <Link href={`/accounts/view?id=${encodeURIComponent(a.id)}`} className="hover:text-primary"><div className="font-medium">{a.customer.name}</div><div className="text-xs text-slate-500">{a.area.code} · {a.agent?.name}</div></Link>
                 <div className="text-right"><div className="font-semibold text-red-600">{money(a.overdueAmt)}</div><div className="text-xs text-slate-500">{a.daysOverdue} days</div></div>
               </li>
             ))}
@@ -166,7 +166,7 @@ export function AdminDashboard() {
           <ul className="thin-scroll max-h-[420px] divide-y divide-slate-100 overflow-y-auto">
             {d.upcoming.slice(0, 12).map(({ a, r }) => (
               <li key={a.id + r.no} className="flex items-center justify-between px-5 py-2.5 text-sm">
-                <Link href={`/accounts/${a.id}`} className="min-w-0 hover:text-primary">
+                <Link href={`/accounts/view?id=${encodeURIComponent(a.id)}`} className="min-w-0 hover:text-primary">
                   <div className="truncate font-medium">{a.customer.name}</div>
                   <div className="text-xs text-slate-500">{a.area.code} · Inst {r.no}/{a.n} · {a.agent?.name}</div>
                 </Link>
@@ -198,7 +198,7 @@ export function AdminDashboard() {
                 <TrendingUp size={16} className="mt-0.5 shrink-0 text-slate-400" />
                 <div className="min-w-0">
                   <div className="text-slate-800"><b className="font-medium">{userName(db, a.userId)}</b> · {a.action}</div>
-                  <div className="truncate text-xs text-slate-500">{a.link ? <Link className="hover:text-primary" href={a.link}>{a.record}</Link> : a.record} · {fmtDT(a.at)}</div>
+                  <div className="truncate text-xs text-slate-500">{a.link ? <Link className="hover:text-primary" href={fixLink(a.link)}>{a.record}</Link> : a.record} · {fmtDT(a.at)}</div>
                 </div>
               </li>
             ))}
@@ -239,7 +239,7 @@ function RecentPaymentsCard({ pays }: { pays: ReturnType<typeof paymentViews> })
           <tbody>
             {paged.rows.map((p) => (
               <tr key={p.id} className="border-b border-slate-50 last:border-0">
-                <td className="px-4 py-2.5"><LinkText href={`/receipts/${p.id}`}>{p.receiptNo}</LinkText><div className="text-xs text-slate-500">{fmtDT(p.at)}</div></td>
+                <td className="px-4 py-2.5"><LinkText href={`/receipts/view?id=${encodeURIComponent(p.id)}`}>{p.receiptNo}</LinkText><div className="text-xs text-slate-500">{fmtDT(p.at)}</div></td>
                 <td className="px-4 py-2.5"><div className="font-medium">{p.customer.name}</div><div className="text-xs text-slate-500">{p.accountId} · {p.area.code}</div></td>
                 <td className="px-4 py-2.5">{p.collector?.name}</td>
                 <td className="px-4 py-2.5"><Badge>{p.mode}</Badge> <span className="text-xs text-slate-500">{p.method}</span></td>

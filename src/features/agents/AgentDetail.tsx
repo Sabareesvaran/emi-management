@@ -2,7 +2,7 @@
 /* Per-agent dashboard for administrators. */
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { AlertTriangle, CalendarClock, CheckCircle2, Clock, MapPin, Pencil, Target, Users, Wallet } from "lucide-react";
 import { useCan, useDB } from "@/lib/store";
 import { accountViews, agentStats, areaStats, byId, collectedIn, expectedIn, paymentsIn, type PaymentView } from "@/lib/selectors";
@@ -14,7 +14,7 @@ import { BarsChart, EXPECTED_COLOR, HBarsChart, LineTrend, SERIES } from "@/comp
 import { AgentForm } from "./AgentsPage";
 
 export function AgentDetail() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get("id") || "";
   const db = useDB();
   const can = useCan();
   const dr = useDateRange("today");
@@ -46,9 +46,9 @@ export function AgentDetail() {
   const pending = d.dueRows.filter((x) => x.r.balance > 0);
 
   const payCols: Column<PaymentView>[] = [
-    { key: "receiptNo", label: "Receipt", render: (p) => <LinkText href={`/receipts/${p.id}`}>{p.receiptNo}</LinkText> },
+    { key: "receiptNo", label: "Receipt", render: (p) => <LinkText href={`/receipts/view?id=${encodeURIComponent(p.id)}`}>{p.receiptNo}</LinkText> },
     { key: "at", label: "Date & time", render: (p) => fmtDT(p.at) },
-    { key: "customer", label: "Customer", sort: (p) => p.customer.name, render: (p) => <Link href={`/customers/${p.customer.id}`} className="hover:text-primary">{p.customer.name}</Link> },
+    { key: "customer", label: "Customer", sort: (p) => p.customer.name, render: (p) => <Link href={`/customers/view?id=${encodeURIComponent(p.customer.id)}`} className="hover:text-primary">{p.customer.name}</Link> },
     { key: "area", label: "Area", sort: (p) => p.area.code, render: (p) => p.area.code },
     { key: "method", label: "Method" },
     { key: "amount", label: "Amount", align: "right", render: (p) => <span className="font-semibold">{money(p.amount)}</span> },
@@ -76,7 +76,7 @@ export function AgentDetail() {
               ["Address", agent.address], ["Joining date", fmtDate(agent.joinDate)], ["Last login", fmtDT(user?.lastLogin)],
             ]} />
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {st.areas.length ? st.areas.map((a) => <Link key={a.id} href={`/areas/${a.id}`}><Badge tone="blue" dot={false}><MapPin size={11} />{a.name}</Badge></Link>) : <Badge tone="amber">No areas assigned</Badge>}
+              {st.areas.length ? st.areas.map((a) => <Link key={a.id} href={`/areas/view?id=${encodeURIComponent(a.id)}`}><Badge tone="blue" dot={false}><MapPin size={11} />{a.name}</Badge></Link>) : <Badge tone="amber">No areas assigned</Badge>}
             </div>
           </div>
         </div>
@@ -104,7 +104,7 @@ export function AgentDetail() {
               <table className="mt-3 w-full text-sm">
                 <thead><tr className="border-b border-slate-100 text-left text-xs uppercase text-slate-500"><th className="py-2">Area</th><th className="py-2 text-right">Customers</th><th className="py-2 text-right">Outstanding</th><th className="py-2 text-right">Overdue</th><th className="py-2 text-right">Efficiency</th></tr></thead>
                 <tbody>{d.areaRows.map((r) => (
-                  <tr key={r.area.id} className="border-b border-slate-50"><td className="py-2"><Link className="hover:text-primary" href={`/areas/${r.area.id}`}>{r.area.name}</Link></td><td className="py-2 text-right">{r.customers}</td><td className="py-2 text-right">{money(r.outstanding)}</td><td className="py-2 text-right">{r.overdueAccounts}</td><td className="py-2 text-right">{r.expected ? r.efficiency + "%" : "—"}</td></tr>
+                  <tr key={r.area.id} className="border-b border-slate-50"><td className="py-2"><Link className="hover:text-primary" href={`/areas/view?id=${encodeURIComponent(r.area.id)}`}>{r.area.name}</Link></td><td className="py-2 text-right">{r.customers}</td><td className="py-2 text-right">{money(r.outstanding)}</td><td className="py-2 text-right">{r.overdueAccounts}</td><td className="py-2 text-right">{r.expected ? r.efficiency + "%" : "—"}</td></tr>
                 ))}</tbody>
               </table>
             </>
@@ -120,7 +120,7 @@ export function AgentDetail() {
           <ul className="thin-scroll max-h-[420px] divide-y divide-slate-100 overflow-y-auto">
             {[...d.dueRows].sort((x, y) => x.r.balance - y.r.balance).map(({ a, r }) => (
               <li key={a.id + r.no} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
-                <Link href={`/accounts/${a.id}`} className="min-w-0 hover:text-primary"><div className="truncate font-medium">{a.customer.name}</div><div className="text-xs text-slate-500">{a.area.code} · {fmtShort(r.due)} · Inst {r.no}/{a.n}</div></Link>
+                <Link href={`/accounts/view?id=${encodeURIComponent(a.id)}`} className="min-w-0 hover:text-primary"><div className="truncate font-medium">{a.customer.name}</div><div className="text-xs text-slate-500">{a.area.code} · {fmtShort(r.due)} · Inst {r.no}/{a.n}</div></Link>
                 <div className="flex shrink-0 items-center gap-2"><span className="font-semibold">{money(r.amount)}</span><Badge>{r.status}</Badge></div>
               </li>
             ))}

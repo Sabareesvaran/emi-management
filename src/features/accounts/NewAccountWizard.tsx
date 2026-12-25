@@ -171,8 +171,8 @@ export function NewAccountWizard() {
             <InfoRow label="Total payable">{emi && money(emi.total)}</InfoRow>
           </div>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <Button href={`/accounts/${done}`}>View EMI account</Button>
-            <Button variant="secondary" icon={<Wallet size={16} />} href={`/collection?account=${done}&back=${encodeURIComponent(`/accounts/${done}`)}`}>Collect first instalment</Button>
+            <Button href={`/accounts/view?id=${encodeURIComponent(done)}`}>View EMI account</Button>
+            <Button variant="secondary" icon={<Wallet size={16} />} href={`/collection?account=${done}&back=${encodeURIComponent(`/accounts/view?id=${encodeURIComponent(done)}`)}`}>Collect first instalment</Button>
             <Button variant="secondary" onClick={reset}>Create another</Button>
             <Button variant="ghost" icon={<ArrowLeft size={16} />} href="/accounts">Back to EMI accounts</Button>
           </div>

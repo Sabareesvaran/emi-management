@@ -50,7 +50,7 @@ export function CloseEmiModal({ account: a, open, onClose }: { account: AccountV
     if (kind === "preclose") {
       const r = precloseAccount({ accountId: a.id, discount: discount || 0, discountReason, method, reference, remarks, token });
       if (!r.ok) { toast.error(r.error); return; }
-      toast.success(<>{a.id} pre-closed. Settlement of <b>{money(r.id.amount)}</b> received – receipt <Link href={`/receipts/${r.id.id}`} className="font-semibold underline">{r.id.receiptNo}</Link>.</>);
+      toast.success(<>{a.id} pre-closed. Settlement of <b>{money(r.id.amount)}</b> received – receipt <Link href={`/receipts/view?id=${encodeURIComponent(r.id.id)}`} className="font-semibold underline">{r.id.receiptNo}</Link>.</>);
       onClose(); // stay on the account page – it now shows the closure; the receipt is linked above and in the payment history
     } else {
       const full = details.trim() ? `${reason} – ${details.trim()}` : reason;

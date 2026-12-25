@@ -59,7 +59,7 @@ function OfficeCollection() {
     <PaymentSuccess payment={done} onAnother={direct ? goBack : () => { setDone(null); setSelected(""); setQ(""); }}
       anotherLabel={direct ? backLabel : undefined} />
   ) : (
-    <Card title={`Record payment – ${acc.id}`} subtitle={`${acc.customer.name} · ${acc.product.name}`} actions={<Link href={`/accounts/${acc.id}`} className="text-sm text-primary hover:underline">View account</Link>}>
+    <Card title={`Record payment – ${acc.id}`} subtitle={`${acc.customer.name} · ${acc.product.name}`} actions={<Link href={`/accounts/view?id=${encodeURIComponent(acc.id)}`} className="text-sm text-primary hover:underline">View account</Link>}>
       <AccountSnapshot a={acc} />
       {acc.status === "Cancelled" || acc.outstanding <= 0 ? (
         <div className="mt-4"><Alert tone="info" title={acc.status === "Cancelled" ? "Account cancelled" : "Account fully paid"}>No payment can be recorded on this account.</Alert></div>
@@ -232,7 +232,7 @@ function FieldCollection() {
             </div>
             <div className="mb-4 rounded-lg border border-slate-200 px-3 py-2 text-sm">
               <div className="font-medium">{acc.id} · {acc.product.name}</div>
-              <div className="text-xs text-slate-500">{acc.instDone}/{acc.n} instalments paid · EMI {money(acc.inst)} · <Link href={`/accounts/${acc.id}`} className="text-primary">View account</Link></div>
+              <div className="text-xs text-slate-500">{acc.instDone}/{acc.n} instalments paid · EMI {money(acc.inst)} · <Link href={`/accounts/view?id=${encodeURIComponent(acc.id)}`} className="text-primary">View account</Link></div>
             </div>
             <AccountSnapshot a={acc} />
             {acc.outstanding <= 0 ? <div className="mt-4"><Alert tone="success" title="Fully paid">This account has no outstanding balance.</Alert></div> : <div className="mt-5"><PaymentForm key={acc.id} account={acc} large onDone={setDone} /></div>}

@@ -55,8 +55,8 @@ export function CustomerList() {
     {
       key: "_actions", label: "Actions", align: "right", stickyRight: true, render: (c) => (
         <div className="flex justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
-          <IconButton title="View profile" href={`/customers/${c.id}`}><Eye size={16} /></IconButton>
-          {can("customers", "edit") && <IconButton title="Edit customer" href={`/customers/${c.id}/edit`}><Pencil size={16} /></IconButton>}
+          <IconButton title="View profile" href={`/customers/view?id=${encodeURIComponent(c.id)}`}><Eye size={16} /></IconButton>
+          {can("customers", "edit") && <IconButton title="Edit customer" href={`/customers/edit?id=${encodeURIComponent(c.id)}`}><Pencil size={16} /></IconButton>}
           {can("accounts", "create") && c.status === "Active" && <IconButton title="New EMI account" tone="primary" href={`/accounts/new?customer=${c.id}`}><FilePlus2 size={16} /></IconButton>}
           {can("customers", "delete") && <IconButton title={c.accounts.length ? "Has EMI accounts – cannot be deleted" : "Delete customer"} tone="danger"
             onClick={() => del({ noun: "customer", name: c.name, block: customerDeleteError(db, c.id), run: () => deleteCustomer(c.id) })}><Trash2 size={16} /></IconButton>}
@@ -101,7 +101,7 @@ export function CustomerList() {
             {["Active", "Overdue", "No active EMI", "Inactive"].map((s) => <option key={s}>{s}</option>)}
           </select>
         </div>
-        <DataTable columns={cols} rows={rows} rowKey={(c) => c.id} onRowClick={(c) => router.push(`/customers/${c.id}`)} initialSort={{ key: "id", dir: "desc" }}
+        <DataTable columns={cols} rows={rows} rowKey={(c) => c.id} onRowClick={(c) => router.push(`/customers/view?id=${encodeURIComponent(c.id)}`)} initialSort={{ key: "id", dir: "desc" }}
           highlight={(c) => c.statusLabel === "Overdue" && "bg-red-50/30"} />
       </Card>
     </>

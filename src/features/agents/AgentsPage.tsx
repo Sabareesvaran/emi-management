@@ -50,7 +50,7 @@ export function AgentsPage() {
     { key: "mobile", label: "Mobile", sort: (r) => r.agent.mobile, render: (r) => phone(r.agent.mobile) },
     { key: "address", label: "Address", sort: (r) => r.agent.address, render: (r) => <span className="block max-w-[220px] truncate" title={r.agent.address}>{r.agent.address || "—"}</span>, hideOnMobile: true },
     { key: "username", label: "Username", sort: (r) => r.user?.username || "", render: (r) => <span className="font-mono text-xs">{r.user?.username}</span> },
-    { key: "areas", label: "Assigned areas", sort: (r) => r.areas.length, render: (r) => r.areas.length ? <div className="flex flex-wrap gap-1">{r.areas.map((a) => <Link key={a.id} href={`/areas/${a.id}`} onClick={(e) => e.stopPropagation()} className="rounded bg-blue-50 px-1.5 py-0.5 text-xs font-medium text-blue-700" title={a.name}>{a.code}</Link>)}</div> : <Badge tone="slate">None</Badge> },
+    { key: "areas", label: "Assigned areas", sort: (r) => r.areas.length, render: (r) => r.areas.length ? <div className="flex flex-wrap gap-1">{r.areas.map((a) => <Link key={a.id} href={`/areas/view?id=${encodeURIComponent(a.id)}`} onClick={(e) => e.stopPropagation()} className="rounded bg-blue-50 px-1.5 py-0.5 text-xs font-medium text-blue-700" title={a.name}>{a.code}</Link>)}</div> : <Badge tone="slate">None</Badge> },
     { key: "joinDate", label: "Joining date", sort: (r) => r.agent.joinDate, render: (r) => fmtDate(r.agent.joinDate) },
     { key: "target", label: "Today target", align: "right", render: (r) => money(r.target) },
     { key: "collected", label: "Today collected", align: "right", render: (r) => <span className="font-medium text-emerald-700">{money(r.collected)}</span> },
@@ -58,7 +58,7 @@ export function AgentsPage() {
     {
       key: "_a", label: "Actions", stickyRight: true, align: "right", render: (r) => (
         <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-          <IconButton title="View dashboard" href={`/agents/${r.agent.id}`}><Eye size={16} /></IconButton>
+          <IconButton title="View dashboard" href={`/agents/view?id=${encodeURIComponent(r.agent.id)}`}><Eye size={16} /></IconButton>
           {can("agents", "edit") && <IconButton title="Edit" tone="primary" onClick={() => setEdit(r.agent)}><Pencil size={16} /></IconButton>}
           {can("agents", "edit") && <IconButton title={r.agent.status === "Active" ? "Deactivate" : "Activate"} tone={r.agent.status === "Active" ? "danger" : "primary"} onClick={() => toggle(r.agent)}><Power size={16} /></IconButton>}
         </div>
@@ -94,7 +94,7 @@ export function AgentsPage() {
           <SearchInput value={q} onChange={setQ} placeholder="Search agent, mobile, area…" className="w-full sm:w-72" />
           <select className="input !w-auto" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="">All statuses</option><option>Active</option><option>Inactive</option></select>
         </div>
-        <DataTable columns={cols} rows={rows} rowKey={(r) => r.agent.id} onRowClick={(r) => router.push(`/agents/${r.agent.id}`)} />
+        <DataTable columns={cols} rows={rows} rowKey={(r) => r.agent.id} onRowClick={(r) => router.push(`/agents/view?id=${encodeURIComponent(r.agent.id)}`)} />
       </Card>
       {edit && <AgentForm agent={edit === "new" ? undefined : edit} onClose={() => setEdit(null)} />}
     </>

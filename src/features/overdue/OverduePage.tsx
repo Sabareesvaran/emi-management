@@ -55,7 +55,7 @@ export function OverduePage() {
     { key: "customer", label: "Customer", sort: (a) => a.customer.name, render: (a) => <CustomerCell id={a.customer.id} name={a.customer.name} sub={phone(a.customer.mobile)} photo={a.customer.photo} /> },
     { key: "area", label: "Area", sort: (a) => a.area.name, render: (a) => <span className="text-sm">{a.area.name}</span> },
     { key: "agent", label: "Assigned agent", sort: (a) => a.agent?.name || "", render: (a) => <AgentCell agent={a.agent} />, hideOnMobile: isAgent },
-    { key: "id", label: "EMI account", render: (a) => <div><LinkText href={`/accounts/${a.id}`}>{a.id}</LinkText><div className="max-w-[180px] truncate text-xs text-slate-500">{a.product.name}</div></div> },
+    { key: "id", label: "EMI account", render: (a) => <div><LinkText href={`/accounts/view?id=${encodeURIComponent(a.id)}`}>{a.id}</LinkText><div className="max-w-[180px] truncate text-xs text-slate-500">{a.product.name}</div></div> },
     { key: "overdueAmt", label: "Due amount", align: "right", sort: (a) => a.overdueAmt, render: (a) => <span className="font-semibold text-red-600">{money(a.overdueAmt)}</span> },
     { key: "due", label: "Due date", sort: (a) => a.overdueRows[0]?.due || "", render: (a) => <div>{fmtDate(a.overdueRows[0]?.due)}<div className="text-xs text-slate-500">{a.overdueRows.length} instalment(s)</div></div> },
     { key: "daysOverdue", label: "Days overdue", align: "center", sort: (a) => a.daysOverdue, render: (a) => <Badge tone={BUCKET_TONE[AGE_BUCKETS.indexOf(ageBucket(a.daysOverdue))]}>{a.daysOverdue} days</Badge> },
@@ -64,7 +64,7 @@ export function OverduePage() {
     {
       key: "_actions", label: "Actions", stickyRight: true, align: "right", render: (a) => (
         <div className="flex justify-end gap-1">
-          <IconButton title="View EMI account" href={`/accounts/${a.id}`}><Eye size={16} /></IconButton>
+          <IconButton title="View EMI account" href={`/accounts/view?id=${encodeURIComponent(a.id)}`}><Eye size={16} /></IconButton>
           {can("collection", "create") && (!isAgent || (!!scope.agentId && a.area.agentId === scope.agentId)) && <IconButton title="Collect payment" tone="primary" href={`/collection?account=${a.id}`}><Wallet size={16} /></IconButton>}
           <IconButton title="Send reminder (WhatsApp / SMS from your phone)" onClick={() => remind(a)}><MessageSquare size={16} /></IconButton>
         </div>

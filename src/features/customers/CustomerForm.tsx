@@ -138,7 +138,7 @@ export function CustomerForm({ id, onCreated, onCancel }: { id?: string; onCreat
     }
     toast.success(id ? "Customer details updated." : <>Customer <b>{v.name}</b> registered ({r.id}).</>);
     if (onCreated && !id) { onCreated(r.id); return; }
-    if (id) router.push(`/customers/${id}`);
+    if (id) router.push(`/customers/view?id=${encodeURIComponent(id)}`);
     else if (v.status === "Active" && new URLSearchParams(window.location.search).get("return") === "emi") router.push(`/accounts/new?customer=${r.id}`);
     else setSaved(r.id);
   };
@@ -152,7 +152,7 @@ export function CustomerForm({ id, onCreated, onCancel }: { id?: string; onCreat
         <p className="mt-1 text-sm text-slate-500">Assigned collection agent: <b>{agent?.name || "—"}</b></p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           {v.status === "Active" && <Button href={`/accounts/new?customer=${saved}`}>Create EMI account</Button>}
-          <Button variant="secondary" href={`/customers/${saved}`}>View profile</Button>
+          <Button variant="secondary" href={`/customers/view?id=${encodeURIComponent(saved)}`}>View profile</Button>
           <Button variant="ghost" onClick={() => location.reload()}>Register another</Button>
         </div>
       </div>
@@ -162,7 +162,7 @@ export function CustomerForm({ id, onCreated, onCancel }: { id?: string; onCreat
   return (
     <>
       {!embedded && <PageHeader title={id ? `Edit customer · ${existing?.name}` : "Register new customer"} subtitle="Fields marked * are required. Area assignment is mandatory."
-        crumbs={[{ label: "Home", href: "/dashboard" }, { label: "Customers", href: "/customers" }, ...(id ? [{ label: existing!.name, href: `/customers/${id}` }] : []), { label: id ? "Edit" : "Register" }]} />}
+        crumbs={[{ label: "Home", href: "/dashboard" }, { label: "Customers", href: "/customers" }, ...(id ? [{ label: existing!.name, href: `/customers/view?id=${encodeURIComponent(id)}` }] : []), { label: id ? "Edit" : "Register" }]} />}
       <div className={cx("grid gap-5", !embedded && "xl:grid-cols-3")}>
         <div className={cx("space-y-5", !embedded && "xl:col-span-2")}>
           <Card title="Customer details" subtitle="The area decides which collection agent is responsible for this customer.">
@@ -202,7 +202,7 @@ export function CustomerForm({ id, onCreated, onCancel }: { id?: string; onCreat
                   {aadhaarOwner && (
                     <span className="mt-1.5 block rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                       <b>Customer already exists.</b> This Aadhaar number is registered to <b>{aadhaarOwner.name}</b> ({aadhaarOwner.id} · {phone(aadhaarOwner.mobile)}).{" "}
-                      <Link href={`/customers/${aadhaarOwner.id}`} className="font-semibold underline">View profile</Link>
+                      <Link href={`/customers/view?id=${encodeURIComponent(aadhaarOwner.id)}`} className="font-semibold underline">View profile</Link>
                     </span>
                   )}
                 </Field>

@@ -149,8 +149,8 @@ export function PaymentSuccess({ payment, onAnother, anotherLabel = "Collect ano
       <div className="print-area"><ReceiptDoc payment={payment} compact /></div>
       <div className="no-print flex flex-wrap gap-2">
         <Button variant="secondary" icon={<Printer size={16} />} onClick={() => window.print()}>Print receipt</Button>
-        <Button variant="secondary" href={`/receipts/${payment.id}`}>Open receipt</Button>
-        <Button variant="secondary" href={`/accounts/${payment.accountId}`}>View EMI account</Button>
+        <Button variant="secondary" href={`/receipts/view?id=${encodeURIComponent(payment.id)}`}>Open receipt</Button>
+        <Button variant="secondary" href={`/accounts/view?id=${encodeURIComponent(payment.accountId)}`}>View EMI account</Button>
         <Button onClick={onAnother}>{anotherLabel}</Button>
       </div>
     </div>

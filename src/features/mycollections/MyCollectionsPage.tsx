@@ -43,7 +43,7 @@ export function MyCollectionsPage() {
   if (!agent || !d) return <Alert tone="warning" title="No agent profile">This page is available to collection agents only.</Alert>;
 
   const cols: Column<PaymentView>[] = [
-    { key: "receiptNo", label: "Receipt", render: (p) => <LinkText href={`/receipts/${p.id}`}>{p.receiptNo}</LinkText> },
+    { key: "receiptNo", label: "Receipt", render: (p) => <LinkText href={`/receipts/view?id=${encodeURIComponent(p.id)}`}>{p.receiptNo}</LinkText> },
     { key: "at", label: "Date & time", render: (p) => <span className="text-xs">{fmtDT(p.at)}</span> },
     { key: "customer", label: "Customer", sort: (p) => p.customer.name, render: (p) => <div><div className="font-medium">{p.customer.name}</div><div className="text-xs text-slate-500">{p.accountId}</div></div> },
     { key: "area", label: "Area", sort: (p) => p.area.code, render: (p) => p.area.name },

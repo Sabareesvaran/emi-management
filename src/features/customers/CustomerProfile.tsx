@@ -67,7 +67,7 @@ export function CustomerProfile({ id }: { id: string }) {
     <>
       <PageHeader title={c.name} crumbs={[{ label: "Home", href: "/dashboard" }, { label: "Customers", href: "/customers" }, { label: c.id }]}
         actions={<>
-          {can("customers", "edit") && <Button variant="secondary" icon={<Pencil size={16} />} href={`/customers/${id}/edit`}>Edit</Button>}
+          {can("customers", "edit") && <Button variant="secondary" icon={<Pencil size={16} />} href={`/customers/edit?id=${encodeURIComponent(id)}`}>Edit</Button>}
           {can("customers", "edit") && scope.role === "Admin" && (
             <Button variant="secondary" icon={<Power size={16} />} onClick={async () => {
               const next = c.status === "Active" ? "Inactive" : "Active";
@@ -112,7 +112,7 @@ export function CustomerProfile({ id }: { id: string }) {
           </div>
           <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-4">
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Area & collection agent</div>
-            <div className="mt-2 flex items-center justify-between text-sm"><span className="text-slate-500">Area</span><Link href={`/areas/${c.areaId}`} className="font-medium hover:text-primary">{c.area.name}</Link></div>
+            <div className="mt-2 flex items-center justify-between text-sm"><span className="text-slate-500">Area</span><Link href={`/areas/view?id=${encodeURIComponent(c.areaId)}`} className="font-medium hover:text-primary">{c.area.name}</Link></div>
             <div className="mt-1.5 flex items-center justify-between text-sm"><span className="text-slate-500">Collection agent</span><AgentCell agent={c.agent} /></div>
             {c.agent && <div className="mt-1.5 flex items-center justify-between text-sm"><span className="text-slate-500">Agent mobile</span><span>{phone(c.agent.mobile)}</span></div>}
           </div>
@@ -144,7 +144,7 @@ export function CustomerProfile({ id }: { id: string }) {
                 <div key={a.id} className={cx("rounded-xl border p-4", a.accStatus === "Overdue" ? "border-red-200 bg-red-50/30" : "border-slate-200")}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <Link href={`/accounts/${a.id}`} className="font-semibold text-slate-900 hover:text-primary">{a.product.name}</Link>
+                      <Link href={`/accounts/view?id=${encodeURIComponent(a.id)}`} className="font-semibold text-slate-900 hover:text-primary">{a.product.name}</Link>
                       <div className="text-xs text-slate-500">{a.id} · {a.plan.name} · {money(a.inst)} {a.frequency.toLowerCase()} × {a.n} · started {fmtDate(a.startDate)}</div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -192,7 +192,7 @@ export function CustomerProfile({ id }: { id: string }) {
                   <tbody>
                     {history.map((a) => (
                       <tr key={a.id} className="border-b border-slate-100 last:border-0">
-                        <td className="py-2.5 pr-3"><LinkText href={`/accounts/${a.id}`}>{a.id}</LinkText></td>
+                        <td className="py-2.5 pr-3"><LinkText href={`/accounts/view?id=${encodeURIComponent(a.id)}`}>{a.id}</LinkText></td>
                         <td className="py-2.5 pr-3"><div className="font-medium">{a.product.name}</div><div className="text-xs text-slate-500">{a.plan.name}</div></td>
                         <td className="py-2.5 pr-3">{fmtDate(a.startDate)}</td>
                         <td className="py-2.5 pr-3">{money(a.inst)} × {a.n}</td>
@@ -237,7 +237,7 @@ function PaymentsTable({ pays, empty }: { pays: PaymentView[]; empty: string }) 
         <tbody>
           {pays.map((p) => (
             <tr key={p.id} className="border-b border-slate-100 last:border-0">
-              <td className="py-2.5 pr-3"><LinkText href={`/receipts/${p.id}`}>{p.receiptNo}</LinkText></td>
+              <td className="py-2.5 pr-3"><LinkText href={`/receipts/view?id=${encodeURIComponent(p.id)}`}>{p.receiptNo}</LinkText></td>
               <td className="py-2.5 pr-3">{fmtDT(p.at)}</td>
               <td className="py-2.5 pr-3">{p.accountId}<div className="text-xs text-slate-500">{p.product.name}</div></td>
               <td className="py-2.5 pr-3">{p.collector?.name} <Badge>{p.mode}</Badge></td>

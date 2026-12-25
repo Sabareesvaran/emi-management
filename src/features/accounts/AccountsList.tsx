@@ -39,7 +39,7 @@ export function AccountsList() {
   const areas = db.areas.filter((a) => inScope(scope, a.id));
 
   const cols: Column<AccountView>[] = [
-    { key: "id", label: "EMI account", render: (a) => <LinkText href={`/accounts/${a.id}`}>{a.id}</LinkText> },
+    { key: "id", label: "EMI account", render: (a) => <LinkText href={`/accounts/view?id=${encodeURIComponent(a.id)}`}>{a.id}</LinkText> },
     { key: "customer", label: "Customer", sort: (a) => a.customer.name, render: (a) => <CustomerCell id={a.customer.id} name={a.customer.name} sub={a.customer.mobile} photo={a.customer.photo} link={false} /> },
     { key: "product", label: "Product", sort: (a) => a.product.name, render: (a) => <div className="max-w-[220px] truncate" title={a.product.name}>{a.product.name}<div className="text-xs text-slate-500">{a.plan.name}</div></div> },
     { key: "area", label: "Area", sort: (a) => a.area.code, render: (a) => <span title={a.area.name}>{a.area.code}</span> },
@@ -114,7 +114,7 @@ export function AccountsList() {
           </select>
           <span className="ml-auto text-xs text-slate-500">{rows.length} of {all.length} accounts</span>
         </div>
-        <DataTable columns={cols} rows={rows} rowKey={(a) => a.id} onRowClick={(a) => router.push(`/accounts/${a.id}`)} initialSort={{ key: "id", dir: "desc" }}
+        <DataTable columns={cols} rows={rows} rowKey={(a) => a.id} onRowClick={(a) => router.push(`/accounts/view?id=${encodeURIComponent(a.id)}`)} initialSort={{ key: "id", dir: "desc" }}
           highlight={(a) => a.accStatus === "Overdue" && "bg-red-50/30"} pageSize={12} />
       </Card>
     </>

@@ -48,7 +48,7 @@ export function RolesPage() {
     {
       key: "_a", label: "Actions", stickyRight: true, align: "right", render: (r) => (
         <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-          <Button size="sm" variant="outline" href={`/roles/${r.id}`} icon={r.id === "Admin" ? <Lock size={13} /> : undefined}>{r.id === "Admin" ? "View access" : "Page access"}</Button>
+          <Button size="sm" variant="outline" href={`/roles/view?id=${encodeURIComponent(r.id)}`} icon={r.id === "Admin" ? <Lock size={13} /> : undefined}>{r.id === "Admin" ? "View access" : "Page access"}</Button>
           {can("roles", "edit") && <IconButton title="Edit role" onClick={() => setEditing(r)}><Pencil size={16} /></IconButton>}
           {can("roles", "delete") && !r.builtIn && <IconButton title="Delete role" tone="danger" onClick={() => void remove(r)}><Trash2 size={16} /></IconButton>}
         </div>
@@ -66,7 +66,7 @@ export function RolesPage() {
           <SearchInput value={q} onChange={setQ} placeholder="Search roles…" className="w-full sm:w-72" />
           <span className="ml-auto text-sm text-slate-500">{rows.length} roles</span>
         </div>
-        <DataTable columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => router.push(`/roles/${r.id}`)} />
+        <DataTable columns={cols} rows={rows} rowKey={(r) => r.id} onRowClick={(r) => router.push(`/roles/view?id=${encodeURIComponent(r.id)}`)} />
       </Card>
       <p className="mt-3 text-xs text-slate-500"><b>Works like</b> decides what data a role sees: office roles see everything, collection agent roles see only their assigned areas. The page access decides which pages and actions it gets.</p>
       {editing && <RoleForm role={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}

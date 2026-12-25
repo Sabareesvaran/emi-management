@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, BarChart3, Bell, CalendarClock, CheckCircle2, Inbox, Send } from "lucide-react";
-import { useViewState } from "@/lib/nav";
+import { fixLink, useViewState } from "@/lib/nav";
 import { useDB, useMe, useStore } from "@/lib/store";
 import { collectedIn, collectionToday, overdueAccounts, paymentsIn, roleName, userName } from "@/lib/selectors";
 import type { DB, Notification, User } from "@/lib/types";
@@ -91,7 +91,7 @@ export function NotificationsPage() {
     { key: "type", label: "Type", render: (n) => <Badge tone={TYPE_TONE[n.type]} dot={false}>{n.type}</Badge> },
     { key: "recipient", label: "To", render: (n) => <span className="text-sm">{n.recipient}</span> },
     { key: "from", label: "From", sort: (n) => (n.sentBy ? userName(db, n.sentBy) : ""), render: (n) => (n.sentBy ? <span className="text-sm">{userName(db, n.sentBy)}</span> : <span className="text-xs text-slate-400">Automatic</span>) },
-    { key: "message", label: "Message", className: "!whitespace-normal min-w-[280px] max-w-[480px]", render: (n) => <span className="text-xs text-slate-600">{n.link ? <Link href={n.link} className="hover:text-primary">{n.message}</Link> : n.message}</span> },
+    { key: "message", label: "Message", className: "!whitespace-normal min-w-[280px] max-w-[480px]", render: (n) => <span className="text-xs text-slate-600">{n.link ? <Link href={fixLink(n.link)} className="hover:text-primary">{n.message}</Link> : n.message}</span> },
     { key: "status", label: "Status", stickyRight: true, render: (n) => <Badge>{n.status}</Badge> },
   ];
 

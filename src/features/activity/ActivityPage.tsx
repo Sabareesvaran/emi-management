@@ -1,6 +1,6 @@
 "use client";
 import { ArrowRight } from "lucide-react";
-import { useViewState } from "@/lib/nav";
+import { fixLink, useViewState } from "@/lib/nav";
 import { useDB } from "@/lib/store";
 import { byId, roleName } from "@/lib/selectors";
 import type { Activity } from "@/lib/types";
@@ -27,7 +27,7 @@ export function ActivityPage() {
     { key: "user", label: "User", sort: (a) => byId(db.users, a.userId)?.name || "", render: (a) => { const u = byId(db.users, a.userId); return <div className="flex items-center gap-2"><Avatar name={u?.name || "System"} size={26} /><div className="leading-tight"><div className="text-sm font-medium">{u?.name || "System"}</div><div className="text-[11px] text-slate-500">{roleName(db, u)}</div></div></div>; } },
     { key: "action", label: "Action", render: (a) => <span className="font-medium text-slate-800">{a.action}</span> },
     { key: "category", label: "Module", render: (a) => <Badge tone={CAT_TONE[a.category]} dot={false}>{a.category}</Badge> },
-    { key: "record", label: "Related record", render: (a) => (a.link ? <LinkText href={a.link}>{a.record}</LinkText> : <span>{a.record}</span>) },
+    { key: "record", label: "Related record", render: (a) => (a.link ? <LinkText href={fixLink(a.link)}>{a.record}</LinkText> : <span>{a.record}</span>) },
     {
       key: "change", label: "Previous → New value", className: "!whitespace-normal min-w-[220px]", sort: (a) => a.next || "",
       render: (a) => a.prev || a.next ? (

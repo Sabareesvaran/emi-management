@@ -15,6 +15,7 @@ import { ROLE_LABEL } from "@/lib/types";
 import { cx, fmtDT, relDays } from "@/lib/utils";
 import { LeaveGuardHost } from "@/components/LeaveGuard";
 import { NavTracker } from "@/components/NavTracker";
+import { fixLink } from "@/lib/nav";
 import { Avatar, Button, ConfirmProvider, Field, Modal, Toaster, toast, useConfirm } from "@/components/ui";
 
 const AGENT_LABEL: Partial<Record<ModuleKey, string>> = { customers: "My Customers", areas: "My Areas", accounts: "EMI Accounts", collection: "Collect Payment", receipts: "My Receipts", overdue: "Overdue Customers" };
@@ -234,7 +235,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
             <div className="thin-scroll max-h-96 overflow-y-auto">
               {mine.length === 0 && <div className="px-4 py-8 text-center text-sm text-slate-500">You&apos;re all caught up.</div>}
               {mine.slice(0, 12).map((n) => (
-                <button key={n.id} type="button" onClick={() => { markNotification(n.id, "Read"); setMenu(""); if (n.link) router.push(n.link); }}
+                <button key={n.id} type="button" onClick={() => { markNotification(n.id, "Read"); setMenu(""); if (n.link) router.push(fixLink(n.link)); }}
                   className={cx("flex w-full gap-3 border-b border-slate-50 px-4 py-3 text-left hover:bg-slate-50", n.status === "Unread" && "bg-blue-50/50")}>
                   <span className={cx("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.status === "Unread" ? "bg-primary" : "bg-transparent")} />
                   <span className="min-w-0">

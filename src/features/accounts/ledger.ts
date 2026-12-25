@@ -24,7 +24,7 @@ export function buildLedger(a: AccountView): LedgerRow[] {
     events.push({
       key: p.id, sortKey: p.at, date: p.at.slice(0, 10),
       particulars: p.status === "Reversed" ? `Payment reversed – ${p.reversal?.reason || ""}` : `Payment received (${p.mode}, ${p.method})`,
-      ref: p.receiptNo, refLink: `/receipts/${p.id}`, debit: 0, credit: p.status === "Completed" ? p.amount : 0, kind: p.status === "Reversed" ? "reversed" : "payment",
+      ref: p.receiptNo, refLink: `/receipts/view?id=${encodeURIComponent(p.id)}`, debit: 0, credit: p.status === "Completed" ? p.amount : 0, kind: p.status === "Reversed" ? "reversed" : "payment",
     });
   });
   if (pre) {

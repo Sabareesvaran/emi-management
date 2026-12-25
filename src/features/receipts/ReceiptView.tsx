@@ -40,7 +40,7 @@ export function ReceiptView({ id }: { id: string }) {
           <Button variant="secondary" icon={<Printer size={16} />} onClick={() => window.print()}>Print receipt</Button>
           <Button variant="secondary" icon={<Download size={16} />} onClick={() => { toast.info("In the print dialog choose “Save as PDF” as the destination."); setTimeout(() => window.print(), 300); }}>Download PDF</Button>
           {me.role === "Admin" && p.status === "Completed" && <Button variant="danger" icon={<Undo2 size={16} />} onClick={reverse}>Reverse payment</Button>}
-          <Button variant="ghost" href={`/accounts/${p.accountId}`}>Go to EMI account</Button>
+          <Button variant="ghost" href={`/accounts/view?id=${encodeURIComponent(p.accountId)}`}>Go to EMI account</Button>
         </>}
       />
       <div className="mx-auto max-w-3xl">

@@ -72,7 +72,7 @@ export function AgentDashboard() {
             <ul className="divide-y divide-slate-100">
               {d.myPays.slice(0, 6).map((p) => (
                 <li key={p.id} className="flex items-center justify-between px-5 py-2.5 text-sm">
-                  <div><div className="font-medium">{p.customer.name}</div><div className="text-xs text-slate-500"><LinkText href={`/receipts/${p.id}`}>{p.receiptNo}</LinkText> · {fmtShort(p.at)} {fmtTime(p.at)}</div></div>
+                  <div><div className="font-medium">{p.customer.name}</div><div className="text-xs text-slate-500"><LinkText href={`/receipts/view?id=${encodeURIComponent(p.id)}`}>{p.receiptNo}</LinkText> · {fmtShort(p.at)} {fmtTime(p.at)}</div></div>
                   <div className="text-right"><div className="font-semibold">{money(p.amount)}</div><div className="text-xs text-slate-500">{p.method}</div></div>
                 </li>
               ))}

@@ -61,7 +61,7 @@ export function AreaForm({ id, onCreated, onCancel, initialName }: { id?: string
       if (/agent/i.test(r.error)) setAgentErr(r.error); else if (/inactive/i.test(r.error)) f.setErrors({ status: r.error }); else f.setErrors({ code: r.error });
       toast.error(r.error); return;
     }
-    if (area) { toast.success(`Area ${v.name} updated.`); router.push(`/areas/${area.id}`); }
+    if (area) { toast.success(`Area ${v.name} updated.`); router.push(`/areas/view?id=${encodeURIComponent(area.id)}`); }
     else if (onCreated) { toast.success(`Area ${v.name} created.`); onCreated(r.id); }
     else setSaved(r.id);
   };
@@ -74,7 +74,7 @@ export function AreaForm({ id, onCreated, onCancel, initialName }: { id?: string
         <p className="mt-1 text-sm text-slate-500"><b>{v.name}</b> · {v.code.toUpperCase()} · {saved}</p>
         <p className="mt-1 text-sm text-slate-500">Collection agent: <b>{agent?.name}</b></p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <Button href={`/areas/${saved}`}>View area</Button>
+          <Button href={`/areas/view?id=${encodeURIComponent(saved)}`}>View area</Button>
           <Button variant="secondary" href="/customers/new">Register a customer</Button>
           <Button variant="ghost" onClick={() => location.reload()}>Create another</Button>
         </div>
@@ -85,7 +85,7 @@ export function AreaForm({ id, onCreated, onCancel, initialName }: { id?: string
   return (
     <div className={embedded ? "" : "mx-auto max-w-3xl"}>
       {!embedded && <PageHeader title={area ? `Edit area · ${area.name}` : "Create new area"} subtitle={area ? `${customers} customer${customers === 1 ? "" : "s"} in this area · fields marked * are required` : "Fields marked * are required."}
-        crumbs={[{ label: "Home", href: "/dashboard" }, { label: "Areas", href: "/areas" }, ...(area ? [{ label: area.code, href: `/areas/${area.id}` }] : []), { label: area ? "Edit" : "Create" }]} />}
+        crumbs={[{ label: "Home", href: "/dashboard" }, { label: "Areas", href: "/areas" }, ...(area ? [{ label: area.code, href: `/areas/view?id=${encodeURIComponent(area.id)}` }] : []), { label: area ? "Edit" : "Create" }]} />}
       {db.agents.every((a) => a.status !== "Active") && (
         <div className="mb-4"><Alert tone="warning" title="No active collection agents">Create a collection agent first (Collection Agents → Add agent). An area cannot be saved without one.</Alert></div>
       )}

@@ -26,7 +26,7 @@ export function RoleForm({ role, onClose }: { role: RoleDef | null; onClose: () 
     if (!r.ok) return toast.error(r.error);
     toast.success(role ? "Role updated." : <>Role <b>{v.name.trim()}</b> created. Choose its page access now.</>);
     onClose();
-    if (!role) router.push(`/roles/${r.id}`);
+    if (!role) router.push(`/roles/view?id=${encodeURIComponent(r.id)}`);
   };
   // copy permissions from a role of the same type (they fit its data scope)
   const sources = db.roles.filter((r) => r.kind === v.kind);

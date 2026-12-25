@@ -210,7 +210,7 @@ export function DueTodayCard({ rows, agent, areas }: { rows: DueRow[]; agent?: b
           const paid = isPaid(r);
           return (
             <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
-              <Link href={`/accounts/${a.id}`} className="min-w-0 hover:text-primary">
+              <Link href={`/accounts/view?id=${encodeURIComponent(a.id)}`} className="min-w-0 hover:text-primary">
                 <div className="truncate font-medium">{a.customer.name} <span className="font-normal text-slate-500">· {phone(a.customer.mobile)}</span></div>
                 <div className="truncate text-xs text-slate-500">{a.id} · {a.area.code} · {agent ? a.customer.landmark || a.area.name : a.agent?.name}</div>
                 {r.overdueAmt > 0 && (
@@ -296,7 +296,7 @@ function OverdueCard({ rows }: { rows: OverdueRow[] }) {
       <ul className="thin-scroll max-h-[420px] divide-y divide-slate-100 overflow-y-auto">
         {shown.map((a) => (
           <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
-            <Link href={`/accounts/${a.id}`} className="min-w-0 hover:text-primary">
+            <Link href={`/accounts/view?id=${encodeURIComponent(a.id)}`} className="min-w-0 hover:text-primary">
               <div className="truncate font-medium">{a.customer.name} <span className="font-normal text-slate-500">· {phone(a.customer.mobile)}</span></div>
               <div className="text-xs text-slate-500">{a.id} · {a.area.code} · {a.agent?.name} · {a.overdueRows.length} EMI{a.overdueRows.length > 1 ? "s" : ""} since {fmtDate(a.overdueRows[0].due)}</div>
             </Link>
@@ -409,7 +409,7 @@ function TodayPaymentsCard({ pays }: { pays: PayRow[] }) {
       <ul className="flex-1 divide-y divide-slate-100">
         {paged.rows.map((p) => (
           <li key={p.id}>
-            <Link href={`/receipts/${p.id}`} title="View payment details" className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm hover:bg-slate-50">
+            <Link href={`/receipts/view?id=${encodeURIComponent(p.id)}`} title="View payment details" className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm hover:bg-slate-50">
               <div className="min-w-0">
                 <div className="truncate font-medium">{p.customer.name} <span className="font-normal text-slate-500">· {phone(p.customer.mobile)}</span></div>
                 <div className="text-xs text-slate-500"><span className="font-medium text-primary">{p.receiptNo}</span> · {p.accountId} · {fmtTime(p.at)} · {p.method} · {p.collector?.name}</div>

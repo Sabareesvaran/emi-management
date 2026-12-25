@@ -75,7 +75,7 @@ function periodReport(db: DB, f: ReportFilters, unit: "day" | "week" | "month" |
       chart: byArea.length ? <HBarsChart data={byArea} yKey="a" series={twoSeries} /> : <div className="py-10 text-center text-sm text-slate-400">Nothing due or collected on this day</div>,
       rows: list, rowKey: (r) => (r as PaymentView).id,
       columns: [
-        { key: "receiptNo", label: "Receipt no.", get: (p) => (p as PaymentView).receiptNo, render: (p) => <LinkText href={`/receipts/${(p as PaymentView).id}`}>{(p as PaymentView).receiptNo}</LinkText> },
+        { key: "receiptNo", label: "Receipt no.", get: (p) => (p as PaymentView).receiptNo, render: (p) => <LinkText href={`/receipts/view?id=${encodeURIComponent((p as PaymentView).id)}`}>{(p as PaymentView).receiptNo}</LinkText> },
         { key: "at", label: "Time", get: (p) => (p as PaymentView).at.slice(11, 16) },
         { key: "customer", label: "Customer", get: (p) => (p as PaymentView).customer.name },
         { key: "account", label: "EMI account", get: (p) => (p as PaymentView).accountId },
@@ -157,7 +157,7 @@ function agentRows(db: DB, f: ReportFilters) {
   return db.agents.filter((a) => (!f.agentId || a.id === f.agentId) && (!f.areaId || db.areas.find((x) => x.id === f.areaId)?.agentId === a.id)).map((a) => agentStats(db, a.id, f.from, f.to));
 }
 const areaCols: RCol<AreaStats>[] = [
-  { key: "area", label: "Area", get: (r) => r.area.name, render: (r) => <LinkText href={`/areas/${r.area.id}`}>{r.area.name}</LinkText> },
+  { key: "area", label: "Area", get: (r) => r.area.name, render: (r) => <LinkText href={`/areas/view?id=${encodeURIComponent(r.area.id)}`}>{r.area.name}</LinkText> },
   { key: "agent", label: "Agent", get: (r) => r.agent?.name || "", render: (r) => r.agent?.name || "—" },
   { key: "customers", label: "Customers", get: (r) => r.customers, fmt: "num", align: "right", total: "sum" },
   { key: "activeAccounts", label: "Active EMI", get: (r) => r.activeAccounts, fmt: "num", align: "right", total: "sum" },
@@ -200,7 +200,7 @@ export const REPORTS: ReportDef[] = [
         chart: <BarsChart data={rows.map((r) => ({ a: r.agent.name.split(" ")[0], Target: r.target, Collected: r.collected }))} xKey="a" series={[{ key: "Target", name: "Target", color: EXPECTED_COLOR }, { key: "Collected", name: "Collected", color: SERIES[0] }]} height={280} />,
         rows, rowKey: (r: AgentStats) => r.agent.id,
         columns: [
-          { key: "agent", label: "Agent", get: (r: AgentStats) => r.agent.name, render: (r: AgentStats) => <LinkText href={`/agents/${r.agent.id}`}>{r.agent.name}</LinkText> },
+          { key: "agent", label: "Agent", get: (r: AgentStats) => r.agent.name, render: (r: AgentStats) => <LinkText href={`/agents/view?id=${encodeURIComponent(r.agent.id)}`}>{r.agent.name}</LinkText> },
           { key: "areas", label: "Areas", get: (r: AgentStats) => r.areas.map((a) => a.code).join(", ") || "—" },
           { key: "customers", label: "Customers", get: (r: AgentStats) => r.customers, fmt: "num", align: "right", total: "sum" },
           { key: "target", label: "Target", get: (r: AgentStats) => r.target, fmt: "money", align: "right", total: "sum" },
@@ -254,7 +254,7 @@ export const REPORTS: ReportDef[] = [
         chart: <HBarsChart data={byArea} yKey="a" series={[{ key: "Outstanding", name: "Outstanding", color: SERIES[0] }, { key: "Overdue", name: "Overdue", color: SERIES[1] }]} />,
         rows, rowKey: (c: CustomerView) => c.id,
         columns: [
-          { key: "name", label: "Customer", get: (c: CustomerView) => c.name, render: (c: CustomerView) => <LinkText href={`/customers/${c.id}`}>{c.name}</LinkText> },
+          { key: "name", label: "Customer", get: (c: CustomerView) => c.name, render: (c: CustomerView) => <LinkText href={`/customers/view?id=${encodeURIComponent(c.id)}`}>{c.name}</LinkText> },
           { key: "mobile", label: "Mobile", get: (c: CustomerView) => c.mobile }, { key: "area", label: "Area", get: (c: CustomerView) => c.area.name },
           { key: "agent", label: "Agent", get: (c: CustomerView) => c.agent?.name || "" },
           { key: "accounts", label: "Active EMI", get: (c: CustomerView) => c.activeCount, fmt: "num", align: "right", total: "sum" },
@@ -277,7 +277,7 @@ export const REPORTS: ReportDef[] = [
         chart: <BarsChart data={buckets} xKey="b" series={[{ key: "Amount", name: "Overdue amount", color: SERIES[7] }]} height={260} />,
         rows, rowKey: (a: AccountView) => a.id,
         columns: [
-          { key: "id", label: "EMI account", get: (a: AccountView) => a.id, render: (a: AccountView) => <LinkText href={`/accounts/${a.id}`}>{a.id}</LinkText> },
+          { key: "id", label: "EMI account", get: (a: AccountView) => a.id, render: (a: AccountView) => <LinkText href={`/accounts/view?id=${encodeURIComponent(a.id)}`}>{a.id}</LinkText> },
           { key: "customer", label: "Customer", get: (a: AccountView) => a.customer.name }, { key: "mobile", label: "Mobile", get: (a: AccountView) => a.customer.mobile },
           { key: "area", label: "Area", get: (a: AccountView) => a.area.name }, { key: "agent", label: "Agent", get: (a: AccountView) => a.agent?.name || "" },
           { key: "due", label: "Oldest due", get: (a: AccountView) => a.overdueRows[0]?.due || "", fmt: "date" },
@@ -302,7 +302,7 @@ export const REPORTS: ReportDef[] = [
         chart: <Donut data={st} isMoney={false} height={200} centerLabel="accounts" />,
         rows, rowKey: (a: AccountView) => a.id,
         columns: [
-          { key: "id", label: "EMI account", get: (a: AccountView) => a.id, render: (a: AccountView) => <LinkText href={`/accounts/${a.id}`}>{a.id}</LinkText> },
+          { key: "id", label: "EMI account", get: (a: AccountView) => a.id, render: (a: AccountView) => <LinkText href={`/accounts/view?id=${encodeURIComponent(a.id)}`}>{a.id}</LinkText> },
           { key: "customer", label: "Customer", get: (a: AccountView) => a.customer.name }, { key: "product", label: "Product", get: (a: AccountView) => a.product.code },
           { key: "plan", label: "Plan", get: (a: AccountView) => a.plan.name }, { key: "area", label: "Area", get: (a: AccountView) => a.area.code },
           { key: "total", label: "Total payable", get: (a: AccountView) => a.total, fmt: "money", align: "right", total: "sum" },
@@ -338,7 +338,7 @@ export const REPORTS: ReportDef[] = [
           </div>
         ),
         columns: [
-          { key: "receiptNo", label: "Receipt no.", get: (p: PaymentView) => p.receiptNo, render: (p: PaymentView) => <LinkText href={`/receipts/${p.id}`}>{p.receiptNo}</LinkText> },
+          { key: "receiptNo", label: "Receipt no.", get: (p: PaymentView) => p.receiptNo, render: (p: PaymentView) => <LinkText href={`/receipts/view?id=${encodeURIComponent(p.id)}`}>{p.receiptNo}</LinkText> },
           { key: "at", label: "Date & time", get: (p: PaymentView) => p.at, fmt: "datetime" },
           { key: "customer", label: "Customer", get: (p: PaymentView) => p.customer.name }, { key: "account", label: "EMI account", get: (p: PaymentView) => p.accountId },
           { key: "area", label: "Area", get: (p: PaymentView) => p.area.code }, { key: "collector", label: "Collected by", get: (p: PaymentView) => p.collector?.name || "" },
@@ -369,7 +369,7 @@ export const REPORTS: ReportDef[] = [
         chart: <LineTrend data={trend} xKey="d" series={rows.slice(0, 8).map((r, i) => ({ key: r.agent.id, name: r.agent.name, color: SERIES[i] }))} height={280} />,
         rows, rowKey: (r: AgentStats) => r.agent.id,
         columns: [
-          { key: "agent", label: "Agent", get: (r: AgentStats) => r.agent.name, render: (r: AgentStats) => <LinkText href={`/agents/${r.agent.id}`}>{r.agent.name}</LinkText> },
+          { key: "agent", label: "Agent", get: (r: AgentStats) => r.agent.name, render: (r: AgentStats) => <LinkText href={`/agents/view?id=${encodeURIComponent(r.agent.id)}`}>{r.agent.name}</LinkText> },
           { key: "areas", label: "Areas", get: (r: AgentStats) => r.areas.length, fmt: "num", align: "right", total: "sum" },
           { key: "target", label: "Target", get: (r: AgentStats) => r.target, fmt: "money", align: "right", total: "sum" },
           { key: "collected", label: "Collected", get: (r: AgentStats) => r.collected, fmt: "money", align: "right", total: "sum" },

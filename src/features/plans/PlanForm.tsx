@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useDB, useStore } from "@/lib/store";
 import { byId } from "@/lib/selectors";
 import { maxRate, METHOD_LABEL, PLAN_METHODS, tenureLabel } from "@/lib/emi";
@@ -12,8 +12,8 @@ import { PlanPreview } from "./PlanPreview";
 /** Create / edit a plan. With `onCreated` it runs inside a popup (New EMI wizard): no page header, buttons at the bottom, the new id is handed back. */
 export function PlanForm({ onCreated, onCancel }: { onCreated?: (id: string) => void; onCancel?: () => void } = {}) {
   const embedded = !!onCreated;
-  const params = useParams<{ id?: string }>();
-  const id = embedded ? undefined : params.id;
+  const routeId = useSearchParams().get("id") || undefined;
+  const id = embedded ? undefined : routeId;
   const db = useDB();
   const router = useRouter();
   const savePlan = useStore((s) => s.savePlan);

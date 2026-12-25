@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useDelete } from "@/components/useDelete";
 import { AlertTriangle, ArrowRightLeft, CalendarClock, FileText, Pencil, Trash2, Users, Wallet } from "lucide-react";
 import { useViewState } from "@/lib/nav";
@@ -17,7 +17,7 @@ import { ChangeAgentModal } from "./ChangeAgentModal";
 type Tab = "customers" | "accounts" | "overdue" | "performance" | "history";
 
 export function AreaDetail() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get("id") || "";
   const db = useDB();
   const can = useCan();
   const scope = useScope();
@@ -57,7 +57,7 @@ export function AreaDetail() {
     { key: "statusLabel", label: "Status", stickyRight: true, render: (c) => <Badge>{c.statusLabel}</Badge> },
   ];
   const accCols: Column<AccountView>[] = [
-    { key: "id", label: "EMI account", render: (a) => <LinkText href={`/accounts/${a.id}`}>{a.id}</LinkText> },
+    { key: "id", label: "EMI account", render: (a) => <LinkText href={`/accounts/view?id=${encodeURIComponent(a.id)}`}>{a.id}</LinkText> },
     { key: "customer", label: "Customer", sort: (a) => a.customer.name, render: (a) => a.customer.name },
     { key: "product", label: "Product", sort: (a) => a.product.name, render: (a) => <span className="block max-w-[220px] truncate">{a.product.name}</span> },
     { key: "total", label: "Total payable", align: "right", render: (a) => money(a.total) },
@@ -68,7 +68,7 @@ export function AreaDetail() {
   ];
   const odCols: Column<AccountView>[] = [
     { key: "customer", label: "Customer", sort: (a) => a.customer.name, render: (a) => <CustomerCell id={a.customer.id} name={a.customer.name} sub={a.customer.mobile} /> },
-    { key: "id", label: "EMI account", render: (a) => <LinkText href={`/accounts/${a.id}`}>{a.id}</LinkText> },
+    { key: "id", label: "EMI account", render: (a) => <LinkText href={`/accounts/view?id=${encodeURIComponent(a.id)}`}>{a.id}</LinkText> },
     { key: "overdueAmt", label: "Overdue amount", align: "right", render: (a) => <span className="font-semibold text-red-600">{money(a.overdueAmt)}</span> },
     { key: "inst", label: "Overdue inst.", align: "right", sort: (a) => a.overdueRows.length, render: (a) => a.overdueRows.length },
     { key: "daysOverdue", label: "Days overdue", align: "right", render: (a) => <Badge tone={a.daysOverdue > 30 ? "red" : "amber"}>{a.daysOverdue} days</Badge> },
@@ -89,7 +89,7 @@ export function AreaDetail() {
       <PageHeader title={area.name} subtitle={<span className="flex flex-wrap items-center gap-2"><span className="font-mono">{area.code}</span><Badge>{area.status}</Badge></span>}
         crumbs={[{ label: "Home", href: "/dashboard" }, { label: "Areas", href: "/areas" }, { label: area.code }]}
         actions={<>
-          {can("areas", "edit") && <Button variant="secondary" icon={<Pencil size={16} />} href={`/areas/${area.id}/edit`}>Edit area</Button>}
+          {can("areas", "edit") && <Button variant="secondary" icon={<Pencil size={16} />} href={`/areas/edit?id=${encodeURIComponent(area.id)}`}>Edit area</Button>}
           {can("areas", "delete") && data.customers.length === 0 && <Button variant="secondary" icon={<Trash2 size={16} />} onClick={() => del({ noun: "area", name: area.name, block: areaDeleteError(db, area.id), run: () => deleteArea(area.id), onDone: () => router.push("/areas") })}>Delete</Button>}
           {can("areas", "edit") && <Button icon={<ArrowRightLeft size={16} />} onClick={() => setTransfer(true)}>Change agent</Button>}
         </>} />
@@ -118,7 +118,7 @@ export function AreaDetail() {
                 <div>Mobile: {stats.agent.mobile}</div>
                 <div>Since: {fmtDate(data.history.find((h) => h.toAgentId === stats.agent!.id)?.effectiveDate)}</div>
               </div>
-              {can("agents") && <div className="mt-3"><LinkText href={`/agents/${stats.agent.id}`}>View agent performance →</LinkText></div>}
+              {can("agents") && <div className="mt-3"><LinkText href={`/agents/view?id=${encodeURIComponent(stats.agent.id)}`}>View agent performance →</LinkText></div>}
             </div>
           )}
         </Card>

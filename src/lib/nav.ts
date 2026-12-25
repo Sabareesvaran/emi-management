@@ -27,7 +27,12 @@ const save = (t: TrailEntry[]) => {
   try { sessionStorage.setItem(TRAIL_KEY, JSON.stringify(t)); } catch { /* storage full or blocked */ }
   listeners.forEach((l) => l());
 };
-const pathOf = (url: string) => url.split("?")[0];
+/** The page a URL shows: its path, plus the record id for detail pages (/customers/view?id=…). */
+const pathOf = (url: string) => {
+  const [p, q] = url.split("?");
+  const id = new URLSearchParams(q || "").get("id");
+  return id ? `${p}?id=${id}` : p;
+};
 /** A menu page (/customers, /dashboard …) starts a new trail. */
 const isRoot = (url: string) => !url.includes("?") && pathOf(url).split("/").filter(Boolean).length <= 1;
 /** Create / edit / duplicate forms are left out of the trail once left: Back never reopens a finished form. */
@@ -108,4 +113,11 @@ export function useViewState<T>(name: string, init: T, fromUrl?: T | null): [T, 
     });
   }, [key]);
   return [value, set];
+}
+
+/** Links saved in older records (/customers/C001, /areas/AR01/edit) in today's form (/customers/view?id=C001). */
+export function fixLink(link: string): string {
+  const m = /^\/(customers|accounts|areas|agents|plans|receipts|roles)\/([^/?#]+)(\/edit)?$/.exec(link);
+  if (!m || m[2] === "new" || m[2] === "view" || m[2] === "edit") return link;
+  return `/${m[1]}/${m[3] ? "edit" : "view"}?id=${m[2]}`;
 }
