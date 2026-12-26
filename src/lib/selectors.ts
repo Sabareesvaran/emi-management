@@ -281,3 +281,13 @@ export function agentStats(db: DB, agentId: string, from: string, to: string): A
     overdueAmt: sum(accs, (a) => a.overdueAmt), receipts: mine.length,
   };
 }
+
+/* ---------- collection approval ---------- */
+export type PaymentState = "Awaiting approval" | "Approved" | "Rejected" | "Cancelled" | "Reversed";
+/** Where a collection stands: still counted (awaiting approval / approved) or reverted (rejected / cancelled / reversed). */
+export function paymentState(p: Payment): PaymentState {
+  if (p.status === "Reversed") return p.reversal?.kind || "Reversed";
+  return p.approval?.status === "Pending" ? "Awaiting approval" : "Approved";
+}
+export const isPendingApproval = (p: Payment) => p.status === "Completed" && p.approval?.status === "Pending";
+export const hasOpenReport = (p: Payment) => !!p.report && !p.report.outcome;

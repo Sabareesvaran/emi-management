@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { fixLink, useViewState } from "@/lib/nav";
 import { useDB } from "@/lib/store";
-import { AGE_BUCKETS, accountViews, ageBucket, agentStats, areaStats, collectedIn, customerViews, expectedIn, overdueAccounts, paymentViews, paymentsIn, userName } from "@/lib/selectors";
+import { AGE_BUCKETS, accountViews, ageBucket, agentStats, areaStats, collectedIn, customerViews, expectedIn, isPendingApproval, overdueAccounts, paymentViews, paymentsIn, userName } from "@/lib/selectors";
 import { addDays, eachDay, fmtDate, fmtDT, fmtShort, match, money, moneyShort, num, pct, sum, today } from "@/lib/utils";
 import { Badge, Card, Kpi, PageHeader, Progress, SearchInput } from "@/components/ui";
 import { Pager, usePaged } from "./OfficeDashboard";
@@ -80,7 +80,7 @@ export function AdminDashboard() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Kpi label="New EMI accounts" value={num(d.newInRange)} sub={`Created · ${label.toLowerCase()}`} icon={<FilePlus2 size={20} />} tone="cyan" href="/accounts" />
           <Kpi label="Expected collection" value={money(d.expected)} sub="Instalments falling due" icon={<CalendarClock size={20} />} tone="slate" />
-          <Kpi label="Actual collection" value={money(d.collected)} sub={`${d.pays.length} receipts · ${eff}% of expected`} icon={<Wallet size={20} />} tone="green" href="/receipts" />
+          <Kpi label="Actual collection" value={money(d.collected)} sub={<>{d.pays.length} receipts · {eff}% of expected{d.pays.some(isPendingApproval) && <span className="block font-semibold text-amber-700">{money(d.pays.filter(isPendingApproval).reduce((t, p) => t + p.amount, 0))} awaiting approval</span>}</>} icon={<Wallet size={20} />} tone="green" href="/receipts" />
           <Kpi label="Collection efficiency" value={`${eff}%`} sub="Collected vs expected" icon={<Gauge size={20} />} tone={eff >= 80 ? "green" : eff >= 50 ? "amber" : "red"} />
         </div>
 

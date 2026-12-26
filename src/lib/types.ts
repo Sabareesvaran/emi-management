@@ -209,7 +209,12 @@ export interface Payment {
   areaId: string; // area at the time of collection (history safe)
   at: string; // datetime
   status: "Completed" | "Reversed";
-  reversal?: { by: string; at: string; reason: string };
+  /** Reversed = no longer counted. kind: reversed by the admin, rejected at approval, or cancelled after a report. */
+  reversal?: { by: string; at: string; reason: string; kind?: "Reversed" | "Rejected" | "Cancelled" };
+  /** Every new collection waits for approval (end-of-day tally). Older records without it count as approved. */
+  approval?: { status: "Pending" | "Approved" | "Rejected"; by?: string; at?: string; reason?: string };
+  /** A wrong entry flagged by the collector or the office; the approver cancels it, deletes it or dismisses the report. */
+  report?: { by: string; at: string; reason: string; outcome?: "Cancelled" | "Dismissed"; outcomeBy?: string; outcomeAt?: string; note?: string };
 }
 
 export interface Activity {
@@ -230,7 +235,8 @@ export interface Notification {
   type:
     | "Upcoming EMI" | "EMI Overdue" | "New Customer" | "New EMI Account"
     | "Payment Received" | "Assignment Updated" | "Target Reminder" | "Password Reset Request"
-    | "Message" | "Overdue Reminder" | "Daily Summary";
+    | "Message" | "Overdue Reminder" | "Daily Summary"
+    | "Collection Rejected" | "Collection Reported" | "Collection Cancelled" | "Report Dismissed";
   channel: "Email" | "In-app"; // SMS / WhatsApp to customers are not part of the app for now
   recipient: string;
   recipientUserId?: string; // for in-app notifications
@@ -253,7 +259,7 @@ export interface LoginRecord {
 export type ModuleKey =
   | "dashboard" | "customers" | "products" | "areas" | "plans" | "accounts"
   | "collection" | "receipts" | "agents" | "overdue" | "users" | "reports" | "notifications"
-  | "activity" | "settings" | "mycollections" | "roles";
+  | "activity" | "settings" | "mycollections" | "roles" | "approvals";
 export type PermAction = "view" | "create" | "edit" | "delete";
 /** Permissions per role id (built-in: "Admin" | "Office" | "Agent", custom: "R001" …). */
 export type PermissionMatrix = Record<string, Record<ModuleKey, PermAction[]>>;

@@ -12,7 +12,7 @@ import type {
   PaymentMethod, PermAction, Payment, Product, RoleDef, Settings, User,
 } from "./types";
 import { BUILTIN_ROLES, MODULES, noAccess } from "./permissions";
-import { formatAddress, isValidAadhaar, isValidPan, money, nowISO, pad, today } from "./utils";
+import { formatAddress, isValidAadhaar, isValidPan, money, nowISO, pad, sum, today } from "./utils";
 
 /** Password of the seeded user accounts (users created in the app get a generated temporary password). */
 export const SEED_PASSWORD = "demo123";
@@ -76,6 +76,12 @@ interface Store {
   /* payments */
   recordPayment: (i: PaymentInput) => Result<Payment>;
   reversePayment: (id: string, reason: string) => Result;
+  approvePayments: (ids: string[]) => Result<number>;
+  rejectPayment: (id: string, reason: string) => Result;
+  reportPayment: (id: string, reason: string) => Result;
+  cancelPayment: (id: string, reason: string) => Result;
+  deletePayment: (id: string) => Result;
+  dismissReport: (id: string, note: string) => Result;
   /* users / agents */
   saveUser: (u: Omit<User, "id" | "createdAt">, id?: string) => Result;
   setUserStatus: (id: string, status: User["status"]) => Result;
@@ -105,6 +111,14 @@ function nextId(db: DB, key: string, prefix: string, width = 3) {
 }
 function log(db: DB, userId: string, a: Omit<Activity, "id" | "at" | "userId">) {
   db.activities.unshift({ ...a, id: nextId(db, "activity", "ACT", 6), at: nowISO(), userId });
+}
+/** Whether a user's role allows an action on a page (same rule as useCan). */
+function allowed(db: DB, u: User | undefined, module: ModuleKey, action: PermAction) {
+  return !!u && !!(db.perms[u.roleId || u.role] || db.perms[u.role])?.[module]?.includes(action);
+}
+/** Active users who can approve collections (except `exceptId`). */
+function approvers(db: DB, exceptId?: string) {
+  return db.users.filter((u) => u.status === "Active" && !u.deletedAt && u.id !== exceptId && allowed(db, u, "approvals", "edit"));
 }
 function notify(db: DB, n: Omit<Notification, "id" | "at">) {
   db.notifications.unshift({ ...n, id: nextId(db, "notification", "NT", 5), at: nowISO() });
@@ -170,6 +184,11 @@ const DATA_PATCHES: ((db: DB) => void)[] = [
     db.notifications = db.notifications.filter((n) => n.channel === "In-app" || n.channel === "Email");
     const n = db.settings.notifications as Record<string, unknown>;
     for (const k of ["upcomingDaysBefore", "overdueReminder", "paymentConfirmation", "channelSMS", "channelWhatsApp"]) delete n[k];
+  },
+  // 10: collection approval page (admin by default; other roles can be given access)
+  (db) => {
+    Object.values(db.perms).forEach((row) => { if (!row.approvals) row.approvals = []; });
+    db.perms.Admin.approvals = ["view", "edit", "delete"];
   },
 ];
 function applyPatches(db: DB) {
@@ -545,6 +564,7 @@ export const useStore = create<Store>()(
               id: nid, receiptNo: `${db.settings.receipt.prefix}-${at.slice(0, 4)}-${pad(db.counters.payment, 6)}`, accountId: i.accountId,
               amount: Math.round(i.amount), method: i.method, reference: i.reference.trim(), remarks: i.remarks.trim(), collectorId: uid,
               mode: user.role === "Agent" ? "Field" : "Office", areaId: view.customer.areaId, at, status: "Completed",
+              approval: { status: "Pending" },
             };
             db.payments.push(p);
             log(db, uid, { action: `Collected payment (${p.mode})`, category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/receipts/view?id=${encodeURIComponent(p.id)}`, prev: `Outstanding ${money(view.outstanding)}`, next: `${money(p.amount)} · ${p.method} · Balance ${money(view.outstanding - p.amount)}` });
@@ -560,11 +580,108 @@ export const useStore = create<Store>()(
             const p = byId(db.payments, id)!;
             if (p.status === "Reversed") return { error: "Payment already reversed." };
             p.status = "Reversed";
-            p.reversal = { by: uid, at: nowISO(), reason };
+            p.reversal = { by: uid, at: nowISO(), reason, kind: "Reversed" };
             // reversing the settlement payment re-opens a pre-closed EMI
             const acc = byId(db.accounts, p.accountId);
             if (acc?.closure?.paymentId === id) delete acc.closure;
             log(db, uid, { action: "Reversed payment", category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/receipts/view?id=${encodeURIComponent(p.id)}`, prev: `Completed · ${money(p.amount)}`, next: `Reversed – ${reason}` });
+            return id;
+          });
+        },
+
+        /* ---------------- collection approval ---------------- */
+        approvePayments(ids) {
+          return mutate((db, uid) => {
+            const u = byId(db.users, uid);
+            if (!allowed(db, u, "approvals", "edit")) return { error: "You do not have permission to approve collections." };
+            const list = db.payments.filter((p) => ids.includes(p.id) && p.status === "Completed" && p.approval?.status === "Pending");
+            if (!list.length) return { error: "Nothing to approve – these collections were already handled." };
+            const at = nowISO();
+            list.forEach((p) => { p.approval = { status: "Approved", by: uid, at }; });
+            const names = [...new Set(list.map((p) => byId(db.users, p.collectorId)?.name || p.collectorId))].join(", ");
+            log(db, uid, { action: "Approved collections", category: "Payment", record: list.length === 1 ? `${list[0].receiptNo} · ${list[0].accountId}` : `${list.length} receipts · ${names}`, link: "/approvals", next: money(sum(list, (p) => p.amount)) });
+            return list.length;
+          });
+        },
+        rejectPayment(id, reason) {
+          return mutate((db, uid) => {
+            const u = byId(db.users, uid);
+            if (!allowed(db, u, "approvals", "edit")) return { error: "You do not have permission to reject collections." };
+            if (!reason.trim()) return { error: "Enter the reason for rejecting." };
+            const p = byId(db.payments, id);
+            if (!p) return { error: "Collection not found." };
+            if (p.status !== "Completed" || p.approval?.status !== "Pending") return { error: "Only collections awaiting approval can be rejected." };
+            const at = nowISO();
+            p.status = "Reversed";
+            p.reversal = { by: uid, at, reason: reason.trim(), kind: "Rejected" };
+            p.approval = { status: "Rejected", by: uid, at, reason: reason.trim() };
+            const acc = byId(db.accounts, p.accountId);
+            if (acc?.closure?.paymentId === id) delete acc.closure;
+            log(db, uid, { action: "Rejected collection", category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/receipts/view?id=${encodeURIComponent(p.id)}`, prev: `Awaiting approval · ${money(p.amount)}`, next: `Rejected – ${reason.trim()}` });
+            if (p.collectorId !== uid) notify(db, { type: "Collection Rejected", channel: "In-app", recipient: byId(db.users, p.collectorId)?.name || "", recipientUserId: p.collectorId, sentBy: uid, message: `Your collection ${p.receiptNo} of ${money(p.amount)} was rejected: ${reason.trim()}. The amount has been reverted on the EMI.`, status: "Unread", link: `/receipts/view?id=${encodeURIComponent(p.id)}` });
+            return id;
+          });
+        },
+        reportPayment(id, reason) {
+          return mutate((db, uid) => {
+            const u = byId(db.users, uid);
+            const p = byId(db.payments, id);
+            if (!p) return { error: "Collection not found." };
+            const may = p.collectorId === uid || u?.role === "Office" || u?.role === "Admin" || allowed(db, u, "approvals", "view");
+            if (!may) return { error: "You can report only your own collections." };
+            if (p.status !== "Completed") return { error: "This collection is already reverted." };
+            if (p.report && !p.report.outcome) return { error: "This collection is already reported." };
+            if (!reason.trim()) return { error: "Describe what is wrong with this collection." };
+            p.report = { by: uid, at: nowISO(), reason: reason.trim() };
+            log(db, uid, { action: "Reported wrong collection", category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/receipts/view?id=${encodeURIComponent(p.id)}`, next: reason.trim() });
+            approvers(db, uid).forEach((a) => notify(db, { type: "Collection Reported", channel: "In-app", recipient: a.name, recipientUserId: a.id, sentBy: uid, message: `${u?.name} reported ${p.receiptNo} (${money(p.amount)}) as a wrong collection: ${reason.trim()}`, status: "Unread", link: "/approvals?tab=reported" }));
+            return id;
+          });
+        },
+        cancelPayment(id, reason) {
+          return mutate((db, uid) => {
+            const u = byId(db.users, uid);
+            if (!allowed(db, u, "approvals", "edit")) return { error: "You do not have permission to cancel collections." };
+            if (!reason.trim()) return { error: "Enter the reason for cancelling." };
+            const p = byId(db.payments, id);
+            if (!p) return { error: "Collection not found." };
+            if (p.status !== "Completed") return { error: "This collection is already reverted." };
+            const at = nowISO();
+            p.status = "Reversed";
+            p.reversal = { by: uid, at, reason: reason.trim(), kind: "Cancelled" };
+            if (p.report && !p.report.outcome) Object.assign(p.report, { outcome: "Cancelled", outcomeBy: uid, outcomeAt: at, note: reason.trim() });
+            const acc = byId(db.accounts, p.accountId);
+            if (acc?.closure?.paymentId === id) delete acc.closure;
+            log(db, uid, { action: "Cancelled collection", category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/receipts/view?id=${encodeURIComponent(p.id)}`, prev: money(p.amount), next: `Cancelled – ${reason.trim()}` });
+            const tell = new Set([p.collectorId, p.report?.by].filter((x): x is string => !!x && x !== uid));
+            tell.forEach((t) => notify(db, { type: "Collection Cancelled", channel: "In-app", recipient: byId(db.users, t)?.name || "", recipientUserId: t, sentBy: uid, message: `Collection ${p.receiptNo} of ${money(p.amount)} was cancelled: ${reason.trim()}. The amount has been reverted on the EMI.`, status: "Unread", link: `/receipts/view?id=${encodeURIComponent(p.id)}` }));
+            return id;
+          });
+        },
+        deletePayment(id) {
+          return mutate((db, uid) => {
+            const u = byId(db.users, uid);
+            if (!allowed(db, u, "approvals", "delete")) return { error: "You do not have permission to delete collections." };
+            const p = byId(db.payments, id);
+            if (!p) return { error: "Collection not found." };
+            db.payments = db.payments.filter((x) => x.id !== id);
+            const acc = byId(db.accounts, p.accountId);
+            if (acc?.closure?.paymentId === id) delete acc.closure;
+            log(db, uid, { action: "Deleted collection", category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/accounts/view?id=${encodeURIComponent(p.accountId)}`, prev: `${money(p.amount)} · ${p.method} · collected by ${byId(db.users, p.collectorId)?.name || p.collectorId}`, next: p.report?.reason ? `Deleted – reported: ${p.report.reason}` : "Deleted" });
+            const tell = new Set([p.collectorId, p.report?.by].filter((x): x is string => !!x && x !== uid));
+            tell.forEach((t) => notify(db, { type: "Collection Cancelled", channel: "In-app", recipient: byId(db.users, t)?.name || "", recipientUserId: t, sentBy: uid, message: `Collection ${p.receiptNo} of ${money(p.amount)} was deleted by ${u?.name}. The amount has been reverted on the EMI.`, status: "Unread", link: `/accounts/view?id=${encodeURIComponent(p.accountId)}` }));
+            return id;
+          });
+        },
+        dismissReport(id, note) {
+          return mutate((db, uid) => {
+            const u = byId(db.users, uid);
+            if (!allowed(db, u, "approvals", "edit")) return { error: "You do not have permission to handle reports." };
+            const p = byId(db.payments, id);
+            if (!p?.report || p.report.outcome) return { error: "There is no open report on this collection." };
+            Object.assign(p.report, { outcome: "Dismissed", outcomeBy: uid, outcomeAt: nowISO(), note: note.trim() });
+            log(db, uid, { action: "Dismissed collection report", category: "Payment", record: `${p.receiptNo} · ${p.accountId}`, link: `/receipts/view?id=${encodeURIComponent(p.id)}`, prev: p.report.reason, next: note.trim() || "Collection is correct" });
+            if (p.report.by !== uid) notify(db, { type: "Report Dismissed", channel: "In-app", recipient: byId(db.users, p.report.by)?.name || "", recipientUserId: p.report.by, sentBy: uid, message: `Your report on ${p.receiptNo} was reviewed: the collection stays as it is.${note.trim() ? ` Note: ${note.trim()}` : ""}`, status: "Unread", link: `/receipts/view?id=${encodeURIComponent(p.id)}` });
             return id;
           });
         },

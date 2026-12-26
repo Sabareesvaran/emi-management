@@ -9,7 +9,7 @@ import { MODULE_ICON, MODULE_TONE, moduleOfPath } from "@/components/moduleTheme
 import { MODULES, NAV_GROUPS } from "@/lib/permissions";
 import { useCan, useMe, useStore } from "@/lib/store";
 import { DEV_TOOLS } from "@/lib/env";
-import { agentOfUser, roleName } from "@/lib/selectors";
+import { agentOfUser, hasOpenReport, isPendingApproval, roleName } from "@/lib/selectors";
 import type { ModuleKey, PermAction } from "@/lib/types";
 import { ROLE_LABEL } from "@/lib/types";
 import { cx, fmtDT, relDays } from "@/lib/utils";
@@ -103,6 +103,8 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const db = useStore((s) => s.db);
   const company = db.settings.company;
   const groups = NAV_GROUPS.map((g) => ({ g, items: MODULES.filter((m) => m.group === g && can(m.key)) })).filter((x) => x.items.length);
+  // collections waiting for the tally, plus reported wrong entries
+  const toApprove = can("approvals") ? db.payments.filter((p) => isPendingApproval(p) || hasOpenReport(p)).length : 0;
 
   return (
     <>
@@ -134,6 +136,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
                       {MODULE_ICON[m.key](17)}
                     </span>
                     <span className="truncate">{(me.role === "Agent" && AGENT_LABEL[m.key]) || m.label}</span>
+                    {m.key === "approvals" && toApprove > 0 && <span className="ml-auto rounded-full bg-amber-500 px-1.5 py-0.5 text-[10.5px] font-bold leading-none text-white">{toApprove}</span>}
                   </Link>
                 );
               })}

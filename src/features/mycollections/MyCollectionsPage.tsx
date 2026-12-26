@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { CalendarDays, CalendarRange, Receipt, Target, Wallet } from "lucide-react";
 import { useViewState } from "@/lib/nav";
 import { useDB, useMe } from "@/lib/store";
-import { agentOfUser, agentStats, collectedIn, expectedIn, paymentsIn, type PaymentView } from "@/lib/selectors";
+import { agentOfUser, agentStats, collectedIn, expectedIn, paymentsIn, type PaymentView, paymentState, hasOpenReport } from "@/lib/selectors";
 import { addDays, eachDay, fmtDate, fmtDT, fmtShort, getRange, match, money, monthStart, sum, today, weekStart } from "@/lib/utils";
 import { downloadExcel } from "@/lib/excel";
 import { Alert, Badge, Card, Kpi, PageHeader, Progress, SearchInput } from "@/components/ui";
@@ -49,7 +49,7 @@ export function MyCollectionsPage() {
     { key: "area", label: "Area", sort: (p) => p.area.code, render: (p) => p.area.name },
     { key: "method", label: "Method", render: (p) => <div>{p.method}{p.reference && <div className="text-xs text-slate-500">{p.reference}</div>}</div> },
     { key: "amount", label: "Amount", align: "right", render: (p) => <b>{money(p.amount)}</b> },
-    { key: "status", label: "Status", stickyRight: true, render: (p) => <Badge>{p.status}</Badge> },
+    { key: "status", label: "Status", stickyRight: true, render: (p) => <span className="flex items-center gap-1"><Badge>{paymentState(p)}</Badge>{hasOpenReport(p) && <Badge tone="orange" dot={false}>Reported</Badge>}</span> },
   ];
   const s = d.stats;
   // history search: customer, mobile, receipt, account or area – plus area and payment-method filters
@@ -85,16 +85,6 @@ export function MyCollectionsPage() {
         <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500"><Target size={13} /> Efficiency can exceed 100% when overdue arrears are recovered. Pending: {money(s.remaining)} · Overdue accounts in my areas: {s.overdueAccounts}.</p>
       </Card>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-3">
-        <Card title="Last 30 days" subtitle="My daily collections vs dues in my current areas" className="xl:col-span-2">
-          <LineTrend data={d.trend} xKey="d" series={[{ key: "Target", name: "Dues (target)", color: EXPECTED_COLOR }, { key: "Collected", name: "Collected by me", color: SERIES[0] }]} height={260} />
-        </Card>
-        <Card title="Area-wise split" subtitle={label}>
-          {d.byArea.length ? <Donut data={d.byArea} height={150} centerLabel="collected" /> : <div className="py-10 text-center text-sm text-slate-400">No collections in this period</div>}
-          {d.byMethod.length > 0 && <div className="mt-4 border-t border-slate-100 pt-3"><BarsChart data={d.byMethod} xKey="m" series={[{ key: "Amount", name: "Amount", color: SERIES[0] }]} height={150} /></div>}
-        </Card>
-      </div>
-
       <Card className="mt-5" title="My collection history" subtitle={`${hist.length}${filtered ? ` of ${d.rangePays.length}` : ""} payments · ${money(sum(hist, (p) => p.amount))} · ${label}`} bodyClass="p-0">
         <div className="flex flex-col gap-2 border-b border-slate-100 p-3 sm:flex-row sm:items-center sm:p-4">
           <SearchInput value={q} onChange={setQ} placeholder="Search customer, mobile, receipt or account…" className="sm:flex-1" />
@@ -112,6 +102,16 @@ export function MyCollectionsPage() {
           empty={<div className="py-8 text-center text-sm text-slate-400">{d.rangePays.length ? "No payments match the search" : `No collections · ${label}`}</div>}
           footer={<tr><td className="px-4 py-3" colSpan={5}>Total ({hist.length})</td><td className="px-4 py-3 text-right">{money(sum(hist, (p) => p.amount))}</td><td /></tr>} />
       </Card>
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-3">
+        <Card title="Last 30 days" subtitle="My daily collections vs dues in my current areas" className="xl:col-span-2">
+          <LineTrend data={d.trend} xKey="d" series={[{ key: "Target", name: "Dues (target)", color: EXPECTED_COLOR }, { key: "Collected", name: "Collected by me", color: SERIES[0] }]} height={260} />
+        </Card>
+        <Card title="Area-wise split" subtitle={label}>
+          {d.byArea.length ? <Donut data={d.byArea} height={150} centerLabel="collected" /> : <div className="py-10 text-center text-sm text-slate-400">No collections in this period</div>}
+          {d.byMethod.length > 0 && <div className="mt-4 border-t border-slate-100 pt-3"><BarsChart data={d.byMethod} xKey="m" series={[{ key: "Amount", name: "Amount", color: SERIES[0] }]} height={150} /></div>}
+        </Card>
+      </div>
       <p className="mt-3 text-xs text-slate-400">Collections stay credited to you even if an area is later transferred to another agent.</p>
     </>
   );

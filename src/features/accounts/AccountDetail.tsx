@@ -75,8 +75,9 @@ export function AccountDetail({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        title={a.id}
-        subtitle={<span className="flex flex-wrap items-center gap-2"><Badge>{a.accStatus}</Badge>{a.customer.name} · {a.product.name}</span>}
+        title={`${a.customer.name} – ${a.id}`}
+        heading={<span className="flex flex-wrap items-center gap-x-3 gap-y-1">{a.customer.name}<span className="rounded-lg bg-slate-900/5 px-2 py-0.5 text-base font-semibold text-slate-500 sm:text-lg">{a.id}</span></span>}
+        subtitle={<span className="flex flex-wrap items-center gap-2"><Badge>{a.accStatus}</Badge>{a.product.name}</span>}
         crumbs={crumbs}
         actions={<>
           <Button variant="secondary" icon={<Printer size={16} />} onClick={() => window.print()}>Print statement</Button>

@@ -57,7 +57,8 @@ export function Card({ title, subtitle, actions, children, className, bodyClass,
 }
 
 export interface Crumb { label: string; href?: string }
-export function PageHeader({ title, subtitle, crumbs, actions }: { title: string; subtitle?: ReactNode; crumbs?: Crumb[]; actions?: ReactNode }) {
+/** `title` names the page (Back links, history); `heading` optionally shows richer content in its place. */
+export function PageHeader({ title, heading, subtitle, crumbs, actions }: { title: string; heading?: ReactNode; subtitle?: ReactNode; crumbs?: Crumb[]; actions?: ReactNode }) {
   // Back returns to the page the user came from (a customer, an account, the dashboard …);
   // when the page was opened directly it falls back to the parent: the nearest linked breadcrumb (never Home)
   const pathname = usePathname();
@@ -87,7 +88,7 @@ export function PageHeader({ title, subtitle, crumbs, actions }: { title: string
             </Link>
           )}
           {!parent && <span aria-hidden className={cx("hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/80 ring-1 ring-slate-200/70 sm:inline-flex", MODULE_TONE[mod].text)}>{MODULE_ICON[mod](19)}</span>}
-          <h1 className="text-xl font-extrabold text-ink sm:text-[26px]">{title}</h1>
+          <h1 className="text-xl font-extrabold text-ink sm:text-[26px]">{heading ?? title}</h1>
         </div>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
@@ -141,6 +142,7 @@ const STATUS_TONE: Record<string, string> = {
   Failed: "red", Pending: "amber", Read: "slate", Unread: "blue", Office: "violet", Field: "cyan", Login: "green",
   Logout: "slate", "Failed login": "red", Unassigned: "amber", "No active EMI": "slate", Admin: "violet",
   "Office User": "blue", "Collection Agent": "cyan", Agent: "cyan",
+  "Awaiting approval": "amber", Approved: "green", Rejected: "red", Reported: "orange", Dismissed: "slate",
 };
 export function Badge({ children, tone, dot = true }: { children: ReactNode; tone?: string; dot?: boolean }) {
   const t = tone || STATUS_TONE[String(children)] || "slate";

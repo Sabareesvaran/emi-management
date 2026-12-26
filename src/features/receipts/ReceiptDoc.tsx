@@ -51,7 +51,7 @@ export function ReceiptDoc({ payment, compact }: { payment: Payment; compact?: b
     <div className={cx("relative overflow-hidden rounded-xl border border-slate-200 bg-white", compact ? "p-5" : "p-6 sm:p-8")}>
       {reversed && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="-rotate-[24deg] rounded-xl border-4 border-red-500/60 px-6 py-2 text-5xl font-black tracking-widest text-red-500/40">REVERSED</span>
+          <span className="-rotate-[24deg] rounded-xl border-4 border-red-500/60 px-6 py-2 text-5xl font-black tracking-widest text-red-500/40">{(payment.reversal?.kind || "Reversed").toUpperCase()}</span>
         </div>
       )}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
@@ -94,7 +94,7 @@ export function ReceiptDoc({ payment, compact }: { payment: Payment; compact?: b
       )}
       {reversed && payment.reversal && (
         <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          Reversed on {fmtDate(payment.reversal.at)} {fmtTime(payment.reversal.at)} by {byId(db.users, payment.reversal.by)?.name}: {payment.reversal.reason}
+          {payment.reversal.kind || "Reversed"} on {fmtDate(payment.reversal.at)} {fmtTime(payment.reversal.at)} by {byId(db.users, payment.reversal.by)?.name}: {payment.reversal.reason}
         </div>
       )}
 

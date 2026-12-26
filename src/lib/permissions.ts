@@ -20,6 +20,7 @@ export const MODULES: ModuleDef[] = [
   { key: "collection", label: "Payment Collection", group: "Collection Management", href: "/collection", actions: ["view", "create"], scope: { Admin: "Office collection", Office: "Office collection", Agent: "Field – assigned areas" } },
   { key: "receipts", label: "Payment Receipts", group: "Collection Management", href: "/receipts", actions: ["view", "create", "delete"], scope: { Admin: "All", Office: "All", Agent: "Own collections" } },
   { key: "agents", label: "Collection Agents", group: "Collection Management", href: "/agents", actions: ["view", "create", "edit", "delete"], scope: { Admin: "All" } },
+  { key: "approvals", label: "Collection Approval", group: "Collection Management", href: "/approvals", actions: ["view", "edit", "delete"], scope: { Admin: "All collections" } },
   { key: "overdue", label: "Overdue Accounts", group: "Collection Management", href: "/overdue", actions: ["view"], scope: { Admin: "All", Office: "All", Agent: "Assigned areas only" } },
   { key: "mycollections", label: "My Collections", group: "Collection Management", href: "/my-collections", actions: ["view"], scope: { Agent: "Own collections" } },
   { key: "users", label: "Users", group: "Administration", href: "/users", actions: ["view", "create", "edit", "delete"], scope: { Admin: "All" } },

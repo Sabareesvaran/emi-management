@@ -2,7 +2,7 @@
    Used by the sidebar, the page header tile and the soft glow behind each page. Styling only. */
 import type { ReactNode } from "react";
 import {
-  Activity, AlertTriangle, BarChart3, Bell, Boxes, ClipboardList, CreditCard, FileText, LayoutDashboard, MapPin,
+  Activity, AlertTriangle, BarChart3, Bell, Boxes, ClipboardCheck, ClipboardList, CreditCard, FileText, LayoutDashboard, MapPin,
   Receipt, Settings, ShieldCheck, UserCheck, UserCog, Users, Wallet,
 } from "lucide-react";
 import { MODULES } from "@/lib/permissions";
@@ -15,6 +15,7 @@ export const MODULE_ICON: Record<ModuleKey, (size?: number) => ReactNode> = {
   overdue: (s = 18) => <AlertTriangle size={s} />, users: (s = 18) => <UserCog size={s} />, reports: (s = 18) => <BarChart3 size={s} />,
   notifications: (s = 18) => <Bell size={s} />, activity: (s = 18) => <Activity size={s} />, settings: (s = 18) => <Settings size={s} />,
   mycollections: (s = 18) => <CreditCard size={s} />, roles: (s = 18) => <ShieldCheck size={s} />,
+  approvals: (s = 18) => <ClipboardCheck size={s} />,
 };
 
 /** Section colour: rgb triplet (for glows) + the tile gradient. */
@@ -32,6 +33,7 @@ export const MODULE_TONE: Record<ModuleKey, ModuleTone> = {
   mycollections: T("16 185 129", "from-emerald-400 to-green-500", "bg-emerald-500/10 text-emerald-600", "text-emerald-600"),
   receipts: T("245 158 11", "from-amber-400 to-orange-500", "bg-amber-500/10 text-amber-600", "text-amber-600"),
   agents: T("6 182 212", "from-cyan-400 to-sky-500", "bg-cyan-500/10 text-cyan-600", "text-cyan-600"),
+  approvals: T("101 163 13", "from-lime-500 to-green-600", "bg-lime-500/10 text-lime-700", "text-lime-700"),
   overdue: T("244 63 94", "from-rose-500 to-red-500", "bg-rose-500/10 text-rose-600", "text-rose-600"),
   reports: T("6 182 212", "from-cyan-500 to-blue-500", "bg-cyan-500/10 text-cyan-600", "text-cyan-600"),
   users: T("100 116 139", "from-slate-500 to-slate-700", "bg-slate-500/10 text-slate-600", "text-slate-600"),

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Receipt, Wallet, Building2, Bike } from "lucide-react";
 import { useViewState } from "@/lib/nav";
 import { useCan, useDB, useMe } from "@/lib/store";
-import { paymentViews, type PaymentView } from "@/lib/selectors";
+import { paymentViews, type PaymentView, paymentState, hasOpenReport } from "@/lib/selectors";
 import { fmtDate, fmtDT, inRange, match, money, num, sum } from "@/lib/utils";
 import { downloadExcel } from "@/lib/excel";
 import { Badge, Button, Card, Kpi, PageHeader, SearchInput } from "@/components/ui";
@@ -28,7 +28,7 @@ export function ReceiptsList() {
   const rows = useMemo(() => base.filter((p) =>
     inRange(p.at, dr.range.from, dr.range.to) &&
     match(q, p.receiptNo, p.accountId, p.customer.name, p.customer.mobile, p.reference) &&
-    (!method || p.method === method) && (!mode || p.mode === mode) && (!collector || p.collectorId === collector) && (!status || p.status === status)
+    (!method || p.method === method) && (!mode || p.mode === mode) && (!collector || p.collectorId === collector) && (!status || paymentState(p) === status)
   ), [base, dr.range, q, method, mode, collector, status]);
   const good = rows.filter((p) => p.status === "Completed");
   const collectors = db.users.filter((u) => base.some((p) => p.collectorId === u.id));
@@ -43,7 +43,7 @@ export function ReceiptsList() {
     { key: "method", label: "Method", render: (p) => <>{p.method}{p.reference && <div className="text-xs text-slate-500">{p.reference}</div>}</> },
     { key: "mode", label: "Mode", render: (p) => <Badge>{p.mode}</Badge> },
     { key: "collector", label: "Collected by", sort: (p) => p.collector?.name || "", render: (p) => p.collector?.name },
-    { key: "status", label: "Status", stickyRight: true, render: (p) => <Badge>{p.status}</Badge> },
+    { key: "status", label: "Status", stickyRight: true, render: (p) => <span className="flex items-center gap-1"><Badge>{paymentState(p)}</Badge>{hasOpenReport(p) && <Badge tone="orange" dot={false}>Reported</Badge>}</span> },
   ];
 
   const exportCsv = () => downloadExcel(`receipts-${dr.range.from}-to-${dr.range.to}.xlsx`, [
@@ -58,7 +58,7 @@ export function ReceiptsList() {
     { label: "Reference", value: (p) => p.reference },
     { label: "Mode", value: (p) => p.mode },
     { label: "Collected By", value: (p) => p.collector?.name },
-    { label: "Status", value: (p) => p.status },
+    { label: "Status", value: (p) => paymentState(p) },
   ], rows, ["Total (completed)", "", "", "", "", "", sum(good, (p) => p.amount)], { title: "Payment Receipts", subtitle: `${fmtDate(dr.range.from)} to ${fmtDate(dr.range.to)}` });
 
   return (
@@ -94,7 +94,7 @@ export function ReceiptsList() {
             </select>
           )}
           <select className="input !w-auto" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
-            <option value="">All statuses</option><option>Completed</option><option>Reversed</option>
+            <option value="">All statuses</option>{["Awaiting approval", "Approved", "Rejected", "Cancelled", "Reversed"].map((s) => <option key={s}>{s}</option>)}
           </select>
         </div>
         <DataTable columns={cols} rows={rows} rowKey={(p) => p.id} onRowClick={(p) => router.push(`/receipts/view?id=${encodeURIComponent(p.id)}`)} pageSize={15}
