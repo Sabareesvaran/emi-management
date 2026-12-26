@@ -56,6 +56,7 @@ export function OverduePage() {
     { key: "area", label: "Area", sort: (a) => a.area.name, render: (a) => <span className="text-sm">{a.area.name}</span> },
     { key: "agent", label: "Assigned agent", sort: (a) => a.agent?.name || "", render: (a) => <AgentCell agent={a.agent} />, hideOnMobile: isAgent },
     { key: "id", label: "EMI account", render: (a) => <div><LinkText href={`/accounts/view?id=${encodeURIComponent(a.id)}`}>{a.id}</LinkText><div className="max-w-[180px] truncate text-xs text-slate-500">{a.product.name}</div></div> },
+    { key: "emis", label: "EMIs paid", align: "center", sort: (a) => a.overdueRows.length, render: (a) => <div><b>{a.instDone}/{a.rows.length}</b> <span className="text-xs text-slate-500">paid</span><div className="text-xs font-semibold text-red-600">{a.overdueRows.length} missed</div></div> },
     { key: "overdueAmt", label: "Due amount", align: "right", sort: (a) => a.overdueAmt, render: (a) => <span className="font-semibold text-red-600">{money(a.overdueAmt)}</span> },
     { key: "due", label: "Due date", sort: (a) => a.overdueRows[0]?.due || "", render: (a) => <div>{fmtDate(a.overdueRows[0]?.due)}<div className="text-xs text-slate-500">{a.overdueRows.length} instalment(s)</div></div> },
     { key: "daysOverdue", label: "Days overdue", align: "center", sort: (a) => a.daysOverdue, render: (a) => <Badge tone={BUCKET_TONE[AGE_BUCKETS.indexOf(ageBucket(a.daysOverdue))]}>{a.daysOverdue} days</Badge> },
@@ -76,10 +77,11 @@ export function OverduePage() {
     { label: "Customer", value: (a: AccountView) => a.customer.name }, { label: "Mobile", value: (a) => a.customer.mobile },
     { label: "Area", value: (a) => a.area.name }, { label: "Agent", value: (a) => a.agent?.name || "" },
     { label: "EMI Account", value: (a) => a.id }, { label: "Product", value: (a) => a.product.name },
+    { label: "EMIs Paid", value: (a) => `${a.instDone}/${a.rows.length}` }, { label: "EMIs Missed", value: (a) => a.overdueRows.length },
     { label: "Due Amount", value: (a) => a.overdueAmt }, { label: "Oldest Due Date", value: (a) => a.overdueRows[0]?.due },
     { label: "Days Overdue", value: (a) => a.daysOverdue }, { label: "Ageing", value: (a) => ageBucket(a.daysOverdue) },
     { label: "Total Outstanding", value: (a) => a.outstanding }, { label: "Last Payment", value: (a) => a.lastPayment?.at.slice(0, 10) || "" },
-  ], rows, ["Total", "", "", "", "", "", sum(rows, (a) => a.overdueAmt), "", "", "", sum(rows, (a) => a.outstanding), ""], { title: "Overdue EMI Accounts", subtitle: `As of ${fmtDate(today())}${filterNote ? ` · ${filterNote}` : ""}` });
+  ], rows, ["Total", "", "", "", "", "", "", sum(rows, (a) => a.overdueRows.length), sum(rows, (a) => a.overdueAmt), "", "", "", sum(rows, (a) => a.outstanding), ""], { title: "Overdue EMI Accounts", subtitle: `As of ${fmtDate(today())}${filterNote ? ` · ${filterNote}` : ""}` });
 
   return (
     <>
@@ -118,14 +120,15 @@ export function OverduePage() {
           <div className="ml-auto text-sm text-slate-500">{rows.length} accounts · <b className="text-red-600">{money(sum(rows, (a) => a.overdueAmt))}</b> overdue</div>
         </div>
         <DataTable columns={cols} rows={rows} rowKey={(a) => a.id} initialSort={{ key: "daysOverdue", dir: "desc" }}
-          footer={<tr><td className="px-4 py-3" colSpan={4}>Total ({rows.length})</td><td className="px-4 py-3 text-right text-red-600">{money(sum(rows, (a) => a.overdueAmt))}</td><td colSpan={2} /><td className="px-4 py-3 text-right">{money(sum(rows, (a) => a.outstanding))}</td><td colSpan={2} /></tr>} />
+          footer={<tr><td className="px-4 py-3" colSpan={4}>Total ({rows.length})</td><td className="px-4 py-3 text-center text-red-600">{sum(rows, (a) => a.overdueRows.length)} missed</td><td className="px-4 py-3 text-right text-red-600">{money(sum(rows, (a) => a.overdueAmt))}</td><td colSpan={2} /><td className="px-4 py-3 text-right">{money(sum(rows, (a) => a.outstanding))}</td><td colSpan={2} /></tr>} />
       </Card>
       <ReminderModal account={reminding} onClose={() => setReminding(null)} />
       {printing && (
         <AgentPrintSheet title={`Overdue EMI accounts – as of ${fmtDate(today())}`} rows={[...rows].sort((x, y) => y.daysOverdue - x.daysOverdue)} rowKey={(a) => a.id} account={(a) => a}
           filterNote={filterNote} unit="accounts" amount={(a) => a.overdueAmt}
           cols={[
-            { label: "Overdue EMIs", cell: (a) => `${a.overdueRows.length} × ${money(a.inst)}` },
+            { label: "EMIs paid", cell: (a) => `${a.instDone}/${a.rows.length}` },
+            { label: "Missed EMIs", cell: (a) => `${a.overdueRows.length} × ${money(a.inst)}` },
             { label: "Since", cell: (a) => fmtDate(a.overdueRows[0].due) },
             { label: "Days", right: true, cell: (a) => String(a.daysOverdue) },
             { label: "Overdue amount", right: true, cell: (a) => money(a.overdueAmt), total: true },

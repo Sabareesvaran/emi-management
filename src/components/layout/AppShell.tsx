@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <ConfirmProvider>
       <div className="relative min-h-screen lg:pl-64" style={{ ["--mod" as string]: modRgb }}>
         {/* soft blurred colour behind the content, tinted by the current section */}
-        <div aria-hidden className="app-aurora no-print"><i /></div>
+        <div aria-hidden className="app-aurora no-print"><i /><b /><u /></div>
         <Suspense fallback={null}><NavTracker /></Suspense>
         <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
         <Header onMenu={() => setNavOpen(true)} />
@@ -109,7 +109,9 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <>
       {open && <div className="anim-fade fixed inset-0 z-40 bg-[#141a3a]/40 backdrop-blur-sm lg:hidden" onClick={onClose} />}
-      <aside className={cx("no-print fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-hidden border-r border-slate-200/70 bg-white/85 text-slate-600 shadow-[4px_0_24px_-16px_rgb(29_39_66/0.35)] backdrop-blur-xl transition-transform duration-300 lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
+      <aside className={cx("no-print fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-hidden border-r border-white/60 bg-white/45 text-slate-600 shadow-[4px_0_30px_-14px_rgb(29_39_66/0.3),inset_-1px_0_0_rgb(255_255_255/0.5)] backdrop-blur-2xl backdrop-saturate-150 transition-transform duration-300 lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
+        {/* frosted glass: a soft sheen over the blurred page colours behind */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/50 via-white/10 to-white/30" />
         <span aria-hidden className="pointer-events-none absolute -left-20 -top-24 h-56 w-56 rounded-full bg-[#3657e8]/10 blur-3xl" />
         <div className="relative flex h-16 items-center gap-3 border-b border-slate-200/70 px-5">
           {company.logo ? <img src={company.logo} alt="" className="h-9 w-9 rounded-xl object-cover ring-1 ring-slate-200" /> :

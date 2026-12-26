@@ -280,6 +280,8 @@ export const REPORTS: ReportDef[] = [
           { key: "id", label: "EMI account", get: (a: AccountView) => a.id, render: (a: AccountView) => <LinkText href={`/accounts/view?id=${encodeURIComponent(a.id)}`}>{a.id}</LinkText> },
           { key: "customer", label: "Customer", get: (a: AccountView) => a.customer.name }, { key: "mobile", label: "Mobile", get: (a: AccountView) => a.customer.mobile },
           { key: "area", label: "Area", get: (a: AccountView) => a.area.name }, { key: "agent", label: "Agent", get: (a: AccountView) => a.agent?.name || "" },
+          { key: "emisPaid", label: "EMIs paid", get: (a: AccountView) => `${a.instDone}/${a.rows.length}`, align: "center" },
+          { key: "missed", label: "Missed EMIs", get: (a: AccountView) => a.overdueRows.length, fmt: "num", align: "right", total: "sum" },
           { key: "due", label: "Oldest due", get: (a: AccountView) => a.overdueRows[0]?.due || "", fmt: "date" },
           { key: "days", label: "Days", get: (a: AccountView) => a.daysOverdue, fmt: "num", align: "right" },
           { key: "bucket", label: "Ageing", get: (a: AccountView) => ageBucket(a.daysOverdue) },

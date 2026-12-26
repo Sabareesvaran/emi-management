@@ -52,6 +52,8 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 .app-aurora::before { width: 46vw; height: 46vw; top: -18vw; right: -10vw; background: rgb(var(--mod) / 0.35); }
 .app-aurora::after { width: 38vw; height: 38vw; bottom: -16vw; left: 8vw; background: rgb(54 87 232 / 0.18); }
 .app-aurora > i { width: 26vw; height: 26vw; top: 30%; left: 42%; background: rgb(245 165 36 / 0.12); }
+.app-aurora > b { position: absolute; width: 22rem; height: 22rem; top: 18%; left: -6rem; border-radius: 9999px; filter: blur(70px); background: rgb(139 92 246 / 0.22); }
+.app-aurora > u { position: absolute; width: 20rem; height: 20rem; bottom: 4%; left: 2rem; border-radius: 9999px; filter: blur(70px); background: rgb(20 184 166 / 0.2); }
 
 /* ---------- motion: one gentle rise when a page opens; pop-ins for things the user opens ---------- */
 @keyframes page-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

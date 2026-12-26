@@ -109,7 +109,12 @@ export function AccountDetail({ id }: { id: string }) {
       <div className="print-area">
         <div className="grid gap-5 lg:grid-cols-3">
           <Card title="Payment summary" className="lg:col-span-2">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="col-span-2 rounded-lg bg-primary/[0.07] p-3 ring-1 ring-primary/15 sm:col-span-1">
+                <div className="text-xs text-slate-500">EMI amount</div>
+                <div className="mt-1 text-lg font-extrabold text-primary">{money(a.inst)}</div>
+                <div className="text-xs text-slate-500">{a.frequency} · {a.n} EMIs</div>
+              </div>
               {[
                 ["Selling price", money(a.price), ""], ["Down payment", money(a.down), ""], ["Principal financed", money(a.principal), ""], ["Interest", money(a.interest), ""],
                 ["Total payable", money(a.total), "font-semibold"], [a.discount ? `Amount paid (+${money(a.discount)} discount)` : "Amount paid", money(a.paid), "text-emerald-700 font-semibold"], ["Outstanding", money(a.outstanding), "text-amber-700 font-semibold"], ["Overdue", money(a.overdueAmt), a.overdueAmt ? "text-red-600 font-semibold" : ""],
